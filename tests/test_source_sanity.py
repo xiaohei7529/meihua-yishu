@@ -16,6 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "recovered" / "meihuayishu.py"
 TEXT = SOURCE.read_text(encoding="utf-8")
+sys.path.insert(0, str(ROOT / "tools"))
+import check_unbound  # noqa: E402
 TREE = ast.parse(TEXT, filename=str(SOURCE))
 
 STRINGS = [n.value for n in ast.walk(TREE) if isinstance(n, ast.Constant) and isinstance(n.value, str)]
@@ -209,6 +211,25 @@ class StrokeQueryBranchTest(unittest.TestCase):
                 node.lineno,
                 "渲染 %d 行被塞进了 %d 行的体用分支里" % (render_line, node.lineno),
             )
+
+
+class UnboundNameTest(unittest.TestCase):
+    """确定未定义的名字 = 必然 NameError，必须为零。
+
+    真实历史：`get_element` 用了 `element_mapping`（字典其实叫 `element_map`）、
+    `copy_shichen_info_to_clipboard` 用了从未存在的 `label_current_shichen_info` / `tree`、
+    旧的一份重复 `update_combobox` 用了不存在的 `selected_option_guaxiang`。
+    前两处靠「没人调用」侥幸不崩，第三处被同名函数覆盖成了死代码。
+    """
+
+    def test_no_undefined_names(self):
+        problems = check_unbound.undefined_names(str(SOURCE))
+        self.assertEqual(problems, [], "存在从未绑定就被读取的名字：%r" % (problems,))
+
+    def test_callback_exception_is_reported(self):
+        """回调异常不能只写 stderr —— 窗口程序里看不见，等于「点了没反应」。"""
+        self.assertIn("root.report_callback_exception = _report_callback_exception", TEXT)
+        self.assertIn("运行错误.log", TEXT)
 
 
 if __name__ == "__main__":

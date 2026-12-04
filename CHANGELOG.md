@@ -25,6 +25,17 @@
 
 ### 修复
 
+- **清掉「确定未定义」的名字，并让回调异常不再静默**：
+  - `get_element` 用了不存在的 `element_mapping`（真实字典叫 `element_map`）；
+  - `copy_shichen_info_to_clipboard` 引用 `label_current_shichen_info` 与 `tree`，两个名字全文件都没有定义，
+    且该函数没有任何按钮/事件/调用绑定 → 删除；
+  - 旧的一份 `update_combobox` 用了不存在的 `selected_option_guaxiang`，而它在 1.4k 行后被同名函数
+    覆盖、`trace` 绑定发生在覆盖之后 → 属于死代码，删除；
+  - 新增 `root.report_callback_exception` 钩子：Tk 默认只把回调异常打到 stderr，打包成窗口程序后
+    stderr 不可见（正是「点了一下没反应」的根源），现改为写 `运行错误.log` 并弹窗提示。
+- **新增 `tools/check_unbound.py`**：流敏感的「确定赋值」检查器。
+  `--undefined` 只报「任何可见作用域都没绑定过」的名字（必然 NameError），当前为 0 处；
+  默认模式会报「只在某个分支里赋值、上下文却无条件读取」的候选（保守分析，含少量误报）。
 - **「导出信息」点了没反应**：三处同源缺陷（都是「变量只在某个 if 分支里赋值」）：
   - `search_guaxing_info` 里**应爻五行的取值被嵌在 `position_index == 1` 的 else 里**，
     世爻不在初爻时 `wuhang_yingyao` 从未赋值 → `UnboundLocalError`，整个导出中断；

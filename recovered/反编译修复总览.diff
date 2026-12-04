@@ -1,8 +1,15 @@
 diff --git a/_work/decomp/梅花易数2改.py b/recovered/meihuayishu.py
-index b0b0d2b..6f22e39 100644
+index b0b0d2b..f78958b 100644
 --- a/_work/decomp/梅花易数2改.py
 +++ b/recovered/meihuayishu.py
-@@ -9,6 +9,7 @@ except locale.Error:
+@@ -3,12 +3,14 @@
+ # Decompiled from: Python 3.12.14 (main, Sep  1 2026, 14:17:39) [MSC v.1944 64 bit (AMD64)]
+ # Embedded file name: 梅花易数2改.py
+ import re, tkinter as tk, time, locale
++import traceback
+ try:
+     locale.setlocale(locale.LC_ALL, "zh_CN.UTF-8")
+ except locale.Error:
      locale.setlocale(locale.LC_ALL, "")
  
  from tkinter import ttk, IntVar, Label, font, simpledialog
@@ -10,7 +17,47 @@ index b0b0d2b..6f22e39 100644
  import datetime, calendar, tkinter.font as tkFont
  from lunar_python import Lunar, Solar
  import requests
-@@ -866,20 +867,20 @@ trigram_yao = {'坤':[
+@@ -27,6 +29,26 @@ root.resizable(width=False, height=False)
+ root.wm_attributes("-topmost", 1)
+ root.title("小六壬")
+ 
++def _report_callback_exception(exc_type, exc_value, exc_tb):
++    """Tk 默认把回调异常打到 stderr；打包成窗口程序后 stderr 看不见，表现为「点了没反应」。
++
++    这里改成写日志 + 弹窗，让失败至少是可见的。
++    """
++    detail = "".join(traceback.format_exception(exc_type, exc_value, exc_tb))
++    try:
++        with open(os.path.join(os.getcwd(), "运行错误.log"), "a", encoding="utf-8") as fh:
++            fh.write(datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S") + "\n" + detail + "\n")
++    except OSError:
++        pass
++    try:
++        messagebox.showerror("操作未完成", "操作过程中出现错误：\n%s\n\n详细信息见 运行错误.log" % exc_value)
++    except Exception:
++        pass
++
++
++root.report_callback_exception = _report_callback_exception
++
++
+ def topmost_change():
+     if remove1_spaces.get() == 1:
+         root.wm_attributes("-topmost", 1)
+@@ -817,12 +839,6 @@ def copy_info():
+     root.focus_set()
+ 
+ 
+-def copy_shichen_info_to_clipboard():
+-    root.clipboard_clear()
+-    root.clipboard_append(label_current_shichen_info.cget("text"))
+-    tree.selection_remove(tree.selection())
+-    root.focus_set()
+-
+ 
+ def get_display_indices(current_index, num_slots):
+     indices = [
+@@ -866,20 +882,20 @@ trigram_yao = {'坤':[
   '艮':[
    1, 0, 0]}
  element_map = {
@@ -44,7 +91,16 @@ index b0b0d2b..6f22e39 100644
  
  def get_trigram_from_yao(yao_list):
      for trigram, pattern in trigram_yao.items():
-@@ -1257,496 +1258,496 @@ hexagram_names2 = {'乾为天':{'description':[
+@@ -924,7 +940,7 @@ def determine_body_use_hexagram(upper_hexagram, lower_hexagram, hexagram_yao0):
+ 
+ 
+ def get_element(trigram_name):
+-    return element_mapping.get(trigram_name, "未知")
++    return element_map.get(trigram_name, "未知")
+ 
+ 
+ def analyze_element_relationship(body_element, use_element):
+@@ -1257,496 +1273,496 @@ hexagram_names2 = {'乾为天':{'description':[
     "水田丰满", "亲比竞争"], 
    'hexagram':[0, 1, 0, 0, 0, 0],  'correspondence':['妻财子水', '兄弟戌土', '子孙申金', '官鬼卯木', '父母巳火', '兄弟未土'],  'position':["世3应6"],  'category':"归魂卦",  'additional_info':["坤宫八卦, 土, 母亲, 四阴宫"]}}
  hexagram_names3 = {'Record 1':{
@@ -968,7 +1024,7 @@ index b0b0d2b..6f22e39 100644
  
  def get_hexagram_name(upper_hexagram, lower_hexagram):
      return hexagram_names.get((upper_hexagram, lower_hexagram), "未知卦")
-@@ -2084,22 +2085,25 @@ def update_hexagram_label():
+@@ -2084,22 +2100,25 @@ def update_hexagram_label():
  
  from lxml import etree
  
@@ -993,12 +1049,12 @@ index b0b0d2b..6f22e39 100644
 +# 接口地址集中在 zdic_api.ZDIC_BASE（支持 ZDIC_BASE 环境变量覆盖）。
 +# ---------------------------------------------------------------------------
 +from zdic_api import HanziStrokeService
-+
-+_stroke_service = HanziStrokeService()
  
 -    else:
 -        label9.config(text=f"错误：\n无法访问汉典网站\n状态码：{response.status_code}")
 -        return
++_stroke_service = HanziStrokeService()
++
 +
 +def get_strokes(character):
 +    strokes, error = _stroke_service.lookup(character)
@@ -1009,7 +1065,7 @@ index b0b0d2b..6f22e39 100644
  
  
  def format_numbers(numbers):
-@@ -2170,6 +2174,9 @@ def calculate_hexagram_shu_zi():
+@@ -2170,6 +2189,9 @@ def calculate_hexagram_shu_zi():
  
      elif len(numbers) == 1:
          pass
@@ -1019,7 +1075,7 @@ index b0b0d2b..6f22e39 100644
      num = numbers[0]
      digits = [int(d) for d in num]
      if len(digits) == 1:
-@@ -2281,7 +2288,7 @@ def calculate_hexagram_shu_zi():
+@@ -2281,7 +2303,7 @@ def calculate_hexagram_shu_zi():
                  label9.config(text="输入内容不是有效数字")
  
          else:
@@ -1028,7 +1084,7 @@ index b0b0d2b..6f22e39 100644
          trigrams = [
           '☷ 坤', '☰ 乾', '☱ 兑', '☲ 离', '☳ 震', '☴ 巽', '☵ 坎', 
           '☶ 艮']
-@@ -2394,110 +2401,120 @@ def calculate_hexagram_shu_zi():
+@@ -2394,110 +2416,120 @@ def calculate_hexagram_shu_zi():
              if hexagram_yao1 == "下卦":
                  frame1_frame1_label1.config(text="体")
                  frame1_frame1_label2.config(text="用")
@@ -1252,7 +1308,7 @@ index b0b0d2b..6f22e39 100644
          else:
              body_element_zhugua = lower_element_zhugua
              use_element_zhugua = upper_element_zhugua
-@@ -2525,16 +2542,16 @@ def calculate_hexagram_shu_zi():
+@@ -2525,16 +2557,16 @@ def calculate_hexagram_shu_zi():
          wuhang_result_hugua = analyze_element_relationship(body_element_hugua, use_element_hugua)
          wuhang_result_cuogua = analyze_element_relationship(body_element_cuogua, use_element_cuogua)
          wuhang_result_zonggua = analyze_element_relationship(body_element_zonggua, use_element_zonggua)
@@ -1279,7 +1335,33 @@ index b0b0d2b..6f22e39 100644
          frame1_frame1_label6.config(text=wuhang_result_zhugua1)
          frame1_frame1_label7.config(text=wuhang_result_zhugua2)
          frame1_frame2_label4.config(text=wuhang_result_biangua1)
-@@ -3214,33 +3231,25 @@ def search_guaxing_info():
+@@ -2575,25 +2607,6 @@ def calculate_hexagram_start():
+         calculate_hexagram_shu_zi()
+ 
+ 
+-def update_combobox(*args):
+-    option = selected_option_guaxiang.get()
+-    if option == "主卦":
+-        hexagram_name = frame1_frame1_label5.cget("text")
+-    elif option == "变卦":
+-        hexagram_name = frame1_frame2_label3.cget("text")
+-    elif option == "互卦":
+-        hexagram_name = frame1_frame3_label3.cget("text")
+-    elif option == "错卦":
+-        hexagram_name = frame1_frame4_label3.cget("text")
+-    elif option == "综卦":
+-        hexagram_name = frame1_frame5_label3.cget("text")
+-    else:
+-        hexagram_name = "64卦象"
+-    if hexagram_name:
+-        combobox_guaxiang.set(hexagram_name)
+-    root.focus_set()
+-
+-
+ hexagram_names_list = list(hexagram_names.values())
+ combobox_guaxiang = ttk.Combobox(frame2, values=hexagram_names_list, takefocus=False)
+ combobox_guaxiang.place(x=5, y=5, width=100, height=20)
+@@ -3214,33 +3227,25 @@ def search_guaxing_info():
                          text_guaxiang.delete(1.0, tk.END)
                          text_guaxiang.insert(tk.END, text_chishiyao_description)
                          frame4_guaxiang_label_info4.config(text=f"【{text_chishiyao}】 已更新[卦象解释]")
@@ -1331,7 +1413,7 @@ index b0b0d2b..6f22e39 100644
                  label_shiying_info.config(text=shiyao_guanxi_text)
          else:
              combined_info = "卦象信息不足"
-@@ -3367,16 +3376,18 @@ def search_guaxing_info2():
+@@ -3367,16 +3372,18 @@ def search_guaxing_info2():
                      frame4_guaxiang_label3_fadong1.config(text="发动")
                      frame4_guaxiang_label3_correspondence1.config(fg="darkred")
                      liuqin_fadongyao = frame4_guaxiang_label2_correspondence1.cget("text")[0:2]
@@ -1360,7 +1442,7 @@ index b0b0d2b..6f22e39 100644
              text_guaxiang.delete(1.0, tk.END)
              text_guaxiang.insert(tk.END, text_fadongyao_description)
              frame4_guaxiang_label_info5.config(text=f"【{liuqin_fadongyao}爻发动】 已更新[卦象解释]")
-@@ -3703,90 +3714,95 @@ def info_save():
+@@ -3703,90 +3710,95 @@ def info_save():
      if hexagram_name_zhugua == "":
          calculate_hexagram_start()
          hexagram_name_zhugua = frame1_frame1_label5.cget("text")

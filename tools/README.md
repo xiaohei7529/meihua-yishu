@@ -8,6 +8,7 @@ tools/
   unpack_pyinstaller.py      解包 PyInstaller onefile（CArchive + PYZ）
   fix_decompiler_strings.py  修 uncompyle6 的字符串污染（以字节码常量为基准）
   gen_diffs.py               重新生成两份对照 diff（UTF-8 落盘）
+  check_unbound.py           流敏感「确定赋值」检查：找未绑定就读的名字
   smoke_qigua.py             界面级冒烟：直接驱动「以数或字起卦」跑一批输入
   smoke_export.py            界面级冒烟：导出信息 + 动爻解说 + 世应五行
 ```
@@ -92,6 +93,7 @@ git 会把结果判成二进制。脚本用 `subprocess` 抓 stdout 字节、以
 ```powershell
 python -m unittest discover -s tests -v      # test_tools.py 会用仓库里的 exe 跑一遍
 python tools/gen_diffs.py --check            # 生成结果应与已提交的 diff 逐字节一致
+python tools/check_unbound.py --undefined    # 确定 NameError，应为 0
 python tools/smoke_qigua.py                  # 起卦冒烟（需要桌面会话）
 python tools/smoke_export.py                 # 导出/动爻/世应冒烟（需要桌面会话）
 ```
@@ -111,6 +113,24 @@ python tools/smoke_qigua.py --screenshot _work/qigua.png   # 顺手截最后一�
 ```
 
 它需要真实桌面（会创建 Tk 窗口），所以不进 `unittest`；`--screenshot` 依赖 Pillow。
+
+## 静态检查 `check_unbound.py`
+
+这份代码最顽固的 bug 形状：变量只在 if 的某一支（或某个 else / 某个 try）里赋值，后面无条件读取。
+运行时 `UnboundLocalError` 发生在 tkinter 回调里，被 Tk 吞掉 → 界面「点了没反应」。
+已经踩过五次（世应五行、动爻解说、体用渲染、导出拼装、死代码里的未定义名）。
+
+脚本做的是流敏感「确定赋值」分析：沿语句维护「此刻确定已绑定」的集合，
+`If` 汇合取两支交集、`For/While` 循环后回退、`Try` 取 try 正常结束与各 handler 结束的交集。
+
+```powershell
+python tools/check_unbound.py --undefined   # 只报「任何作用域都没绑定过」→ 必然 NameError，应为 0
+python tools/check_unbound.py               # 报「可能未绑定」候选，保守分析，含少量误报
+```
+
+`--undefined` 已经是 `tests/test_source_sanity.py` 里的断言（必须为 0）；默认模式当前还有一批
+历史候选（多为「条件赋值 + 前置分支保证」或循环变量），没有逐条改，但有了
+`root.report_callback_exception` 兜底后，真触发时会弹窗 + 写 `运行错误.log`，不再是静默失败。
 
 ## 界面级冒烟 `smoke_export.py`
 

@@ -3,6 +3,7 @@
 # Decompiled from: Python 3.12.14 (main, Sep  1 2026, 14:17:39) [MSC v.1944 64 bit (AMD64)]
 # Embedded file name: 梅花易数2改.py
 import re, tkinter as tk, time, locale
+import traceback
 try:
     locale.setlocale(locale.LC_ALL, "zh_CN.UTF-8")
 except locale.Error:
@@ -27,6 +28,26 @@ root.geometry(alignstr)
 root.resizable(width=False, height=False)
 root.wm_attributes("-topmost", 1)
 root.title("小六壬")
+
+def _report_callback_exception(exc_type, exc_value, exc_tb):
+    """Tk 默认把回调异常打到 stderr；打包成窗口程序后 stderr 看不见，表现为「点了没反应」。
+
+    这里改成写日志 + 弹窗，让失败至少是可见的。
+    """
+    detail = "".join(traceback.format_exception(exc_type, exc_value, exc_tb))
+    try:
+        with open(os.path.join(os.getcwd(), "运行错误.log"), "a", encoding="utf-8") as fh:
+            fh.write(datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S") + "\n" + detail + "\n")
+    except OSError:
+        pass
+    try:
+        messagebox.showerror("操作未完成", "操作过程中出现错误：\n%s\n\n详细信息见 运行错误.log" % exc_value)
+    except Exception:
+        pass
+
+
+root.report_callback_exception = _report_callback_exception
+
 
 def topmost_change():
     if remove1_spaces.get() == 1:
@@ -818,12 +839,6 @@ def copy_info():
     root.focus_set()
 
 
-def copy_shichen_info_to_clipboard():
-    root.clipboard_clear()
-    root.clipboard_append(label_current_shichen_info.cget("text"))
-    tree.selection_remove(tree.selection())
-    root.focus_set()
-
 
 def get_display_indices(current_index, num_slots):
     indices = [
@@ -925,7 +940,7 @@ def determine_body_use_hexagram(upper_hexagram, lower_hexagram, hexagram_yao0):
 
 
 def get_element(trigram_name):
-    return element_mapping.get(trigram_name, "未知")
+    return element_map.get(trigram_name, "未知")
 
 
 def analyze_element_relationship(body_element, use_element):
@@ -2590,25 +2605,6 @@ def calculate_hexagram_start():
         update_hexagram_label()
     elif qiguafangshi_selection.get() == "以数或字起卦":
         calculate_hexagram_shu_zi()
-
-
-def update_combobox(*args):
-    option = selected_option_guaxiang.get()
-    if option == "主卦":
-        hexagram_name = frame1_frame1_label5.cget("text")
-    elif option == "变卦":
-        hexagram_name = frame1_frame2_label3.cget("text")
-    elif option == "互卦":
-        hexagram_name = frame1_frame3_label3.cget("text")
-    elif option == "错卦":
-        hexagram_name = frame1_frame4_label3.cget("text")
-    elif option == "综卦":
-        hexagram_name = frame1_frame5_label3.cget("text")
-    else:
-        hexagram_name = "64卦象"
-    if hexagram_name:
-        combobox_guaxiang.set(hexagram_name)
-    root.focus_set()
 
 
 hexagram_names_list = list(hexagram_names.values())
