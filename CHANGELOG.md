@@ -2,6 +2,26 @@
 
 本项目从 `梅花易数.exe` 反编译还原而来（原始样本见仓库根目录），因此 v1.0.0 即首个入库版本。
 
+## 未发布
+
+### 新增
+
+- **`tools/` 还原流水线**（可重放，`tools/README.md` 有完整四步与踩坑记录）：
+  - `unpack_pyinstaller.py`：解 CArchive + PYZ，纯标准库，输出 `scripts/ files/ pyz/ toc.tsv`；
+  - `fix_decompiler_strings.py`：以字节码字符串常量为基准修 uncompyle6 的污染，
+    默认只报告，`--write` 才落盘，退出码可进 CI；
+  - `gen_diffs.py`：重生成两份对照 diff，UTF-8 落盘，`--check` 只比对。
+- **`tests/test_tools.py`**（18 例）：用仓库内的原始 exe 校验归档头
+  （基址 `0x47E00`、`pkgLen = cookie 尾 − base`）、TOC 分布（1008 条）、
+  入口脚本元数据、PYZ 的 pyc magic，以及两份 diff 必须是 UTF-8 文本。
+
+### 修复
+
+- 解包器把 PYZ 里的「包」和「仅大小写不同的模块」写到同一路径，Windows 下互相覆盖：
+  `lunar_python.EightChar`（4349 字节模块）曾被 198 字节的 `eightchar` 包 `__init__` 覆盖。
+  现按 `ispkg` 落成 `<pkg>/__init__.pyc`，419 个条目（364 模块 + 55 包）全部保留；
+  若仍有冲突则加 `__caseN` 后缀并打印告警。
+
 ## v1.0.0 — 2026-12-04
 
 ### 新增

@@ -17,7 +17,13 @@ meihua-yishu/
   tests/
     test_zdic_api.py       ← 汉典适配层单测（离线，33 例）
     test_source_sanity.py  ← 源码骨架静态回归（防反编译污染复发）
+    test_tools.py          ← 解包器 / 修复器 / diff 产物的测试（18 例）
     fixtures/              ← 新版 / 旧版页面结构快照
+  tools/
+    unpack_pyinstaller.py       ← 解包 CArchive + PYZ（纯标准库）
+    fix_decompiler_strings.py   ← 按字节码常量修 uncompyle6 的字符串污染
+    gen_diffs.py                ← 重生成对照 diff（UTF-8 落盘）
+    README.md                   ← 四步流水线与踩坑记录
   梅花易数.exe              ← 原始样本（唯一不可再生件）
   CHANGELOG.md
   README.md
@@ -186,6 +192,11 @@ python -m unittest discover -s tests         # 静默模式，退出码即结果
   `element_map` 值为裸五行字、`element_color_map` 为合法 `#RRGGBB`、
   六十四卦 `Record 1..64` 连续不缺。
 
+**`tests/test_tools.py`** —— 还原流水线本身：用仓库里的原始 exe 校验 CArchive 头
+（基址 `0x47E00`、pyver 306、`pkgLen = cookie 尾 − base`）、TOC 分布
+（1008 条：`b=64 m=5 s=6 x=932 z=1`）、入口脚本元数据（`梅花易数2改`，449482 字节）、
+PYZ 的 pyc magic；再验字符串修复器的判定与两份 diff 的编码（**不是 UTF-16**）。
+
 联网验收默认跳过，需要时显式开启：
 
 ```powershell
@@ -193,7 +204,26 @@ $env:ZDIC_LIVE = '1'
 python -m unittest tests.test_zdic_api.LiveZdicTest -v
 ```
 
-## 七、另外发现（未改动）
+## 七、还原流水线（可重放）
+
+四个动作都收敛进 `tools/`，详见 [tools/README.md](../tools/README.md)：
+
+```powershell
+python tools/unpack_pyinstaller.py 梅花易数.exe -o _work/extracted   # 1. 解包
+uncompyle6 -o _work/decomp "_work/extracted/scripts/梅花易数2改.pyc"  # 2. 反编译
+python tools/fix_decompiler_strings.py --pyc ... --source ...        # 3. 报告（--write 落地）
+python tools/gen_diffs.py                                           # 4. 重生成对照 diff
+```
+
+两个已修掉的坑：
+
+* **TOC 在 cookie 之前**，条目 offset 相对归档起点（`cookie 尾 − pkgLen`），不是相对 cookie；
+* PYZ 里有仅大小写不同的 `lunar_python.EightChar`（模块）与 `lunar_python.eightchar`（包），
+  Windows 目录不区分大小写会互相覆盖。工具把包写成 `<pkg>/__init__.pyc`，
+  419 个条目（364 模块 + 55 包）现已全部落盘无覆盖（此前 `EightChar.pyc` 被 198 字节的
+  包 `__init__` 覆盖过）。
+
+## 八、另外发现（未改动）
 
 `https://wannianli.chazhi.net/` 目前 TLS 链不完整，`requests` 报
 `SSLCertVerificationError: unable to get local issuer certificate`，
