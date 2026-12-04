@@ -1,0 +1,49 @@
+# 更新日志
+
+本项目从 `梅花易数.exe` 反编译还原而来（原始样本见仓库根目录），因此 v1.0.0 即首个入库版本。
+
+## v1.0.0 — 2026-12-04
+
+### 新增
+
+- **源码还原**：解包 PyInstaller onefile（Python 3.6）CArchive，取入口脚本 `梅花易数2改.pyc`，
+  经 `uncompyle6 3.9.3` 还原为 4548 行 `recovered/meihuayishu.py`。
+- **汉典（zdic.net）笔画适配层** `recovered/zdic_api.py`：
+  - 新版 `meta-badge["总笔画"] → meta-value` 结构解析，旧版 `td.z_bs2` 结构回退，
+    再加一层文本相邻节点兜底；
+  - 浏览器 UA / `Accept-Language`、8s 超时、2 次退避重试、Session 复用；
+  - 按响应头解码，缺 charset 时用 `apparent_encoding`；
+  - `stroke_cache.json` 磁盘缓存（程序同目录，不可写退临时目录）；
+  - 接口基址集中于 `ZDIC_BASE`，支持同名环境变量覆盖。
+- **测试**：`tests/` 下 33 个用例，覆盖结构解析、URL 编码、错误文案、重试策略、
+  缓存落盘与损坏容错，以及源码骨架的静态回归；联网验收用 `ZDIC_LIVE=1` 显式开启。
+- **工程化**：`recovered/build.ps1` 一键重打包、`recovered/requirements.txt`、
+  `.gitignore`、本文件。
+
+### 修复
+
+- **汉典接口失效**：原 `get_strokes()` 依赖改版前的 `td.z_bs2` XPath，实测命中 0 节点，
+  「以数或字起卦」恒失败。改版后笔画位于 `meta-row` 的 `meta-badge` + `meta-value`，
+  现按新结构解析并保留旧结构回退。
+- **反编译产物污染（589 处）**：`uncompyle6` 给部分字符串常量多包了一层双引号、
+  并把换行写成字面 `\n`。导致：
+  - `element_map` 值变成 `'"金"'` → 五行关系恒为「未知关系」→ `UnboundLocalError`；
+  - `element_color_map` 值变成 `'"#FFB600"'` → `TclError: unknown color name`；
+  - 卦辞换行显示成 `\n` 字样。
+
+  以 3.6 字节码常量集合为基准逐条校正，只替换「去引号 + 反转义后能命中字节码」的字面量。
+
+### 已知问题
+
+- `https://wannianli.chazhi.net/` TLS 链不完整，`fetch_chazhi()` 会抛
+  `SSLCertVerificationError`，「查询」按钮的黄历部分不可用；
+  `huangli999.com` 一侧正常（HTTP 200）。暂未改动。
+- 重新打包产物由 Python 3.12 + PyInstaller 6.22.3 生成（19.8MB），
+  与原包（3.6 + PyInstaller 3.x，13MB）结构和体积不同，行为一致。
+
+### 验证
+
+- 汉典单测（离线 33 例，联网 1 例）全通过。
+- 界面路径：「以数或字起卦」输入「木火」→ 数位 44、主卦 震为雷、互卦 水山蹇、
+  变卦 雷泽归妹、错卦 巽为风、综卦 艮为山，五行标注与配色正常。
+- 打包成品 `dist/梅花易数.exe` 冷启动正常出窗，年月日时起卦与以数或字起卦均正常。

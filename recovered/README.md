@@ -5,15 +5,22 @@
 ## 目录
 
 ```
-recovered/
-  meihuayishu.py           ← 从 梅花易数.exe 反编译还原并修复后的主程序（原 梅花易数2改.py）
-  zdic_api.py              ← 新增：汉典（zdic.net）笔画查询适配层
-  app.ico                  ← 从原 exe 提取的图标（打包用，与原版一致）
-  requirements.txt
-  build.ps1                ← 一键重新打包
-  汉典接口改动.diff         ← 只含汉典接口那一处改动
-  反编译修复总览.diff       ← 反编译原样 → 最终源码 的完整差异
-README.md
+meihua-yishu/
+  recovered/
+    meihuayishu.py         ← 从 梅花易数.exe 反编译还原并修复后的主程序（原 梅花易数2改.py）
+    zdic_api.py            ← 新增：汉典（zdic.net）笔画查询适配层
+    app.ico                ← 从原 exe 提取的图标（打包用，与原版一致）
+    requirements.txt
+    build.ps1              ← 一键重新打包
+    汉典接口改动.diff       ← 只含汉典接口那一处改动
+    反编译修复总览.diff     ← 反编译原样 → 最终源码 的完整差异
+  tests/
+    test_zdic_api.py       ← 汉典适配层单测（离线，33 例）
+    test_source_sanity.py  ← 源码骨架静态回归（防反编译污染复发）
+    fixtures/              ← 新版 / 旧版页面结构快照
+  梅花易数.exe              ← 原始样本（唯一不可再生件）
+  CHANGELOG.md
+  README.md
 ```
 
 原始 exe 保留在仓库根目录 `梅花易数.exe`；重新打包的产物在 `dist/梅花易数.exe`。
@@ -151,7 +158,42 @@ powershell -ExecutionPolicy Bypass -File build.ps1   # 重新打包 dist\梅花�
 打包参数：`--onefile --windowed --icon app.ico --noupx`，Python 3.12 + PyInstaller 6.22.3。
 原包是 3.6 + PyInstaller 3.x，产物结构与体积不同（19.8MB vs 13MB），行为一致。
 
-## 六、另外发现（未改动）
+## 六、测试
+
+在仓库根目录执行（只用标准库 `unittest`，无第三方测试依赖）：
+
+```powershell
+python -m unittest discover -s tests -v      # 33 例，约 0.9s，全程不联网
+python -m unittest discover -s tests         # 静默模式，退出码即结果
+```
+
+**`tests/test_zdic_api.py`** —— 汉典适配层，HTTP 层用假 `Session` 替换，页面结构用
+`tests/fixtures/` 快照：
+
+| 分组 | 覆盖点 |
+| --- | --- |
+| `ParseStrokesTest` | 新版 `meta-badge` 解析、旧版 `z_bs2` 回退、空白容错、缺字段/非数字/空 HTML 返回 `None` |
+| `PageUrlTest` | 默认基址、中文 URL 编码、自定义基址与尾斜杠归一 |
+| `LookupTest` | 成功返回、内存缓存命中不重复请求、404/网络异常/改版页的错误文案、空字符提前返回 |
+| `RetryTest` | 5xx 重试后成功（2 次请求）、4xx 不重试（1 次请求） |
+| `CacheTest` | 落盘内容、跨实例复用（0 新请求）、坏 JSON 容错、原子写不留 `.tmp` |
+
+**`tests/test_source_sanity.py`** —— 直接用 AST 检查源码，防两类回归：
+
+* 汉典调用必须仍走 `zdic_api`（`get_strokes` 里不得出现 `requests.get`、
+  `z_bs2`），且保留 `label9` 提示与「失败返回 `None`」的契约；
+* 反编译污染不得复发：无字符串含字面 `\n`、无被多包双引号的常量、
+  `element_map` 值为裸五行字、`element_color_map` 为合法 `#RRGGBB`、
+  六十四卦 `Record 1..64` 连续不缺。
+
+联网验收默认跳过，需要时显式开启：
+
+```powershell
+$env:ZDIC_LIVE = '1'
+python -m unittest tests.test_zdic_api.LiveZdicTest -v
+```
+
+## 七、另外发现（未改动）
 
 `https://wannianli.chazhi.net/` 目前 TLS 链不完整，`requests` 报
 `SSLCertVerificationError: unable to get local issuer certificate`，
