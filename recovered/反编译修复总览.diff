@@ -1,8 +1,16 @@
 diff --git a/_work/decomp/梅花易数2改.py b/recovered/meihuayishu.py
-index b0b0d2b..47a8624 100644
+index b0b0d2b..6f22e39 100644
 --- a/_work/decomp/梅花易数2改.py
 +++ b/recovered/meihuayishu.py
-@@ -866,20 +866,20 @@ trigram_yao = {'坤':[
+@@ -9,6 +9,7 @@ except locale.Error:
+     locale.setlocale(locale.LC_ALL, "")
+ 
+ from tkinter import ttk, IntVar, Label, font, simpledialog
++from tkinter import messagebox
+ import datetime, calendar, tkinter.font as tkFont
+ from lunar_python import Lunar, Solar
+ import requests
+@@ -866,20 +867,20 @@ trigram_yao = {'坤':[
   '艮':[
    1, 0, 0]}
  element_map = {
@@ -36,7 +44,7 @@ index b0b0d2b..47a8624 100644
  
  def get_trigram_from_yao(yao_list):
      for trigram, pattern in trigram_yao.items():
-@@ -1257,496 +1257,496 @@ hexagram_names2 = {'乾为天':{'description':[
+@@ -1257,496 +1258,496 @@ hexagram_names2 = {'乾为天':{'description':[
     "水田丰满", "亲比竞争"], 
    'hexagram':[0, 1, 0, 0, 0, 0],  'correspondence':['妻财子水', '兄弟戌土', '子孙申金', '官鬼卯木', '父母巳火', '兄弟未土'],  'position':["世3应6"],  'category':"归魂卦",  'additional_info':["坤宫八卦, 土, 母亲, 四阴宫"]}}
  hexagram_names3 = {'Record 1':{
@@ -960,7 +968,7 @@ index b0b0d2b..47a8624 100644
  
  def get_hexagram_name(upper_hexagram, lower_hexagram):
      return hexagram_names.get((upper_hexagram, lower_hexagram), "未知卦")
-@@ -2084,22 +2084,25 @@ def update_hexagram_label():
+@@ -2084,22 +2085,25 @@ def update_hexagram_label():
  
  from lxml import etree
  
@@ -1001,7 +1009,7 @@ index b0b0d2b..47a8624 100644
  
  
  def format_numbers(numbers):
-@@ -2170,6 +2173,9 @@ def calculate_hexagram_shu_zi():
+@@ -2170,6 +2174,9 @@ def calculate_hexagram_shu_zi():
  
      elif len(numbers) == 1:
          pass
@@ -1011,7 +1019,7 @@ index b0b0d2b..47a8624 100644
      num = numbers[0]
      digits = [int(d) for d in num]
      if len(digits) == 1:
-@@ -2281,7 +2287,7 @@ def calculate_hexagram_shu_zi():
+@@ -2281,7 +2288,7 @@ def calculate_hexagram_shu_zi():
                  label9.config(text="输入内容不是有效数字")
  
          else:
@@ -1020,7 +1028,7 @@ index b0b0d2b..47a8624 100644
          trigrams = [
           '☷ 坤', '☰ 乾', '☱ 兑', '☲ 离', '☳ 震', '☴ 巽', '☵ 坎', 
           '☶ 艮']
-@@ -2394,110 +2400,120 @@ def calculate_hexagram_shu_zi():
+@@ -2394,110 +2401,120 @@ def calculate_hexagram_shu_zi():
              if hexagram_yao1 == "下卦":
                  frame1_frame1_label1.config(text="体")
                  frame1_frame1_label2.config(text="用")
@@ -1244,3 +1252,288 @@ index b0b0d2b..47a8624 100644
          else:
              body_element_zhugua = lower_element_zhugua
              use_element_zhugua = upper_element_zhugua
+@@ -2525,16 +2542,16 @@ def calculate_hexagram_shu_zi():
+         wuhang_result_hugua = analyze_element_relationship(body_element_hugua, use_element_hugua)
+         wuhang_result_cuogua = analyze_element_relationship(body_element_cuogua, use_element_cuogua)
+         wuhang_result_zonggua = analyze_element_relationship(body_element_zonggua, use_element_zonggua)
+-        if wuhang_result_zhugua != "未知关系":
+-            wuhang_result_zhugua1, wuhang_result_zhugua2 = wuhang_result_zhugua.split("——")
+-        if wuhang_result_biangua != "未知关系":
+-            wuhang_result_biangua1, wuhang_result_biangua2 = wuhang_result_biangua.split("——")
+-        if wuhang_result_hugua != "未知关系":
+-            wuhang_result_hugua1, wuhang_result_hugua2 = wuhang_result_hugua.split("——")
+-        if wuhang_result_cuogua != "未知关系":
+-            wuhang_result_cuogua1, wuhang_result_cuogua2 = wuhang_result_cuogua.split("——")
+-        if wuhang_result_zonggua != "未知关系":
+-            wuhang_result_zonggua1, wuhang_result_zonggua2 = wuhang_result_zonggua.split("——")
++        wuhang_result_zhugua1, wuhang_result_zhugua2 = (
++            wuhang_result_zhugua.split("——") if wuhang_result_zhugua != "未知关系" else ("未知关系", ""))
++        wuhang_result_biangua1, wuhang_result_biangua2 = (
++            wuhang_result_biangua.split("——") if wuhang_result_biangua != "未知关系" else ("未知关系", ""))
++        wuhang_result_hugua1, wuhang_result_hugua2 = (
++            wuhang_result_hugua.split("——") if wuhang_result_hugua != "未知关系" else ("未知关系", ""))
++        wuhang_result_cuogua1, wuhang_result_cuogua2 = (
++            wuhang_result_cuogua.split("——") if wuhang_result_cuogua != "未知关系" else ("未知关系", ""))
++        wuhang_result_zonggua1, wuhang_result_zonggua2 = (
++            wuhang_result_zonggua.split("——") if wuhang_result_zonggua != "未知关系" else ("未知关系", ""))
+         frame1_frame1_label6.config(text=wuhang_result_zhugua1)
+         frame1_frame1_label7.config(text=wuhang_result_zhugua2)
+         frame1_frame2_label4.config(text=wuhang_result_biangua1)
+@@ -3214,33 +3231,25 @@ def search_guaxing_info():
+                         text_guaxiang.delete(1.0, tk.END)
+                         text_guaxiang.insert(tk.END, text_chishiyao_description)
+                         frame4_guaxiang_label_info4.config(text=f"【{text_chishiyao}】 已更新[卦象解释]")
+-                if position_index == 6:
+-                    wuhang_shiyao = frame4_guaxiang_label_correspondence6.cget("text")[3:4]
+-                elif position_index == 5:
+-                    wuhang_shiyao = frame4_guaxiang_label_correspondence5.cget("text")[3:4]
+-                elif position_index == 4:
+-                    wuhang_shiyao = frame4_guaxiang_label_correspondence4.cget("text")[3:4]
+-                elif position_index == 3:
+-                    wuhang_shiyao = frame4_guaxiang_label_correspondence3.cget("text")[3:4]
+-                elif position_index == 2:
+-                    wuhang_shiyao = frame4_guaxiang_label_correspondence2.cget("text")[3:4]
++                correspondence_by_position = {
++                    6: frame4_guaxiang_label_correspondence6,
++                    5: frame4_guaxiang_label_correspondence5,
++                    4: frame4_guaxiang_label_correspondence4,
++                    3: frame4_guaxiang_label_correspondence3,
++                    2: frame4_guaxiang_label_correspondence2,
++                    1: frame4_guaxiang_label_correspondence1,
++                }
++                # 世、应各自按自己的爻位取五行；原来「应」的取值被嵌在 position_index == 1 的
++                # else 里，世不在初爻时 wuhang_yingyao 从未赋值 → 调用处 UnboundLocalError。
++                shi_label = correspondence_by_position.get(position_index)
++                ying_label = correspondence_by_position.get(position_index2)
++                wuhang_shiyao = shi_label.cget("text")[3:4] if shi_label else ""
++                wuhang_yingyao = ying_label.cget("text")[3:4] if ying_label else ""
++                if wuhang_shiyao and wuhang_yingyao:
++                    shiying_wuhang_style = analyze_element_relationship3(wuhang_shiyao, wuhang_yingyao)
++                    shiyao_guanxi_text = f"世爻为{wuhang_shiyao} 应爻为{wuhang_yingyao}\n{shiying_wuhang_style}"
+                 else:
+-                    if position_index == 1:
+-                        wuhang_shiyao = frame4_guaxiang_label_correspondence1.cget("text")[3:4]
+-                    if position_index2 == 6:
+-                        wuhang_yingyao = frame4_guaxiang_label_correspondence6.cget("text")[3:4]
+-                    elif position_index2 == 5:
+-                        wuhang_yingyao = frame4_guaxiang_label_correspondence5.cget("text")[3:4]
+-                    elif position_index2 == 4:
+-                        wuhang_yingyao = frame4_guaxiang_label_correspondence4.cget("text")[3:4]
+-                    elif position_index2 == 3:
+-                        wuhang_yingyao = frame4_guaxiang_label_correspondence3.cget("text")[3:4]
+-                    elif position_index2 == 2:
+-                        wuhang_yingyao = frame4_guaxiang_label_correspondence2.cget("text")[3:4]
+-                    elif position_index2 == 1:
+-                        wuhang_yingyao = frame4_guaxiang_label_correspondence1.cget("text")[3:4]
+-                shiying_wuhang_style = analyze_element_relationship3(wuhang_shiyao, wuhang_yingyao)
+-                shiyao_guanxi_text = f"世爻为{wuhang_shiyao} 应爻为{wuhang_yingyao}\n{shiying_wuhang_style}"
++                    shiyao_guanxi_text = "世应信息不足"
+                 label_shiying_info.config(text=shiyao_guanxi_text)
+         else:
+             combined_info = "卦象信息不足"
+@@ -3367,16 +3376,18 @@ def search_guaxing_info2():
+                     frame4_guaxiang_label3_fadong1.config(text="发动")
+                     frame4_guaxiang_label3_correspondence1.config(fg="darkred")
+                     liuqin_fadongyao = frame4_guaxiang_label2_correspondence1.cget("text")[0:2]
+-                if liuqin_fadongyao == "父母":
+-                    text_fadongyao_description = "【父母爻发动】\n父母爻发动主克子孙，婚姻，生意都不利，买卖劳心，费神无得，测行人书信则动，告状有理，利于求求名。\n\n【歌诀】\n父母化父母，进神文书许。\n化子不伤丁，化鬼官迁举。\n化财宅长忧，兄弟为泄气。\n\n【解释】\n父母爻发动化出父母进神，对文书方面的事情有利，如占求文凭、执照、合同之类，马上可以到手。\n\n父母是子孙的忌神，如化出子孙爻无碍，因动爻不克化出之爻。\n\n父母爻化官鬼谓之化回头生，乃是大吉之兆，如占工作升迁之事，非常有利。\n\n父母为之家长，如果化财爻是化回头克，所以不利长辈，宅长之事。\n\n父母化兄弟不好，因父母生兄弟为泄气，所以不利。\n\n【详细歌诀】\n父动当头克子孙，病人无药主昏沉。\n姻亲子息应难得，买卖劳心利不存。\n观望行人书信动，论官下状理先分。\n士人科举登金榜，失物逃亡要诉论。\n父化父兮文不实，举动艰难事非一。\n父化子兮宜退散，纵然忧病还为吉。\n父化同人多口舌，用求宛转须重叠。\n父化财兮交易利，家长不宁求事拙。\n父化官兮家损失，求官必得迁高职。\n卦无父母事无头，更在休囚空费力。\n\n【解释】\n父母当头克了子，[当头]表示发动，因为父母爻是克子孙爻的，所以这样说；在断病时，子孙为医术和医药，父动克了子孙，故代表医生无方或药石无效。\n\n[姻]就是婚姻，子孙为财之原神，父动克子，财之原神被克于婚不利，又子孙为子嗣，子孙受克则子难求；因父母主劳心劳力，父动又克了财源。\n\n父母爻发动主克子孙，婚姻，生意都不利，买卖劳心，费神无得，测行人书信则动，告状有理，利于求求名。\n\n父母主文书、书信，父动有信来了，现在也主有电话或信息来了。\n\n因父主文书、状纸，公告（榜书）。"
+-                elif liuqin_fadongyao == "子孙":
+-                    text_fadongyao_description = "【子孙爻发动】\n子动主伤官败名，不利官人，求病可愈，官司私和，利于求才，求子，生意等吉事。\n\n【歌诀】\n子孙化退神，人财不称情。\n化父田桑败，化财加倍荣。\n化鬼忧生产，兄弟谓相生。\n\n【解释】\n子孙爻乃是福德之神，又是财的根源，可以解忧排难，如果化退神，不论测事、测财都不是好事，因财源化退，必有忧事，所以人和财都不称心。\n\n子孙爻化父母爻谓化回头克，子孙为蚕，又为六畜，花回头克者必受损失。\n\n化财爻大吉，化官鬼，不利产妇，生产不顺利，婴儿有险。\n\n子孙化兄弟是回头生，乃大吉之兆，因兄弟是子孙的原神，子孙是财的根源，忘克财爻，所以是化财加倍荣。\n\n【详细歌诀】\n子孙发动伤官鬼，占病求医身便痊。\n行人买卖身康泰，婚姻喜美是前缘。\n产妇当生子易养，词讼私和不到官。\n谒贵求名休进用，劝君守分听乎天。\n子化子兮阴小凶，举讼兴官理不同。\n子化官兮防祸患，占病忧疑尽不中。\n子化父兮防产妇，无中生有多头绪。\n子化兄兮事不圆，脱诈人情疑莫去。\n\n【解释】\n子孙克制官鬼，第一句比较容易理解，因为子孙为医药，子孙动克鬼病就能愈。\n\n因子孙为福神，所以行人康泰，又子孙为财源，子孙发动生财，买卖自然称心。子孙也是为福神，为快乐，又是财之原神之故。\n\n子孙动了，产妇就要临产了，鬼为阻滞，子孙动克鬼，孩子必然易养（以前孩子生下来，是不易养的，死亡率较高，可能与当时的医学水平用为生水平不高有关）。\n\n因官鬼代表官司，子动制官，就可免了词讼，也就说要和解了。\n\n因官鬼又代表功名，现代为职位晋升，如果子孙动克了官鬼，则功名晋升无望了。"
+-                elif liuqin_fadongyao == "兄弟":
+-                    text_fadongyao_description = "【兄弟爻发动】\n兄动为克妻破财之患，求财，求婚都不利，货物求财要拆本，应学不利。\n\n【歌诀】\n兄弟化退神，凡占无所忌。\n化父妻有灾，化财财未遂。\n化鬼弟有灾，化子却如意。\n\n【解释】\n兄弟乃是劫财之神，宜化退神为吉，凡事无须忌讳。\n\n化父母谓之回头生，因父母生兄弟，兄弟乃克妻财之神，故对妻子钱财奴妾都不利。\n\n兄弟化财爻，求财不遂意。\n\n兄弟化官鬼爻谓之化回头克，主兄弟姐妹有凶灾。\n\n化子孙爻却事事如意，因兄弟是子孙的原神。\n\n【详细歌诀】\n兄弟交重克了财，病人难愈未离灾。\n应举夺标为忌客，官非阴贼耗钱财。\n若带吉神为有助，出路行人未归来。\n货物经商消折本，买婢求妻事不谐。\n兄化兄兮家不足，兄化财兮财反覆。\n兄化官兮休下状，占病难医须见哭。\n兄化文书和改救，人情复喜主无忧。\n兄化子兮忧可散，若问行人信有头。"
+-                elif liuqin_fadongyao == "官鬼":
+-                    text_fadongyao_description = "【官鬼爻发动】\n占功名，官运，丈夫等宜官动，官动主凶，不得外出，婚姻，疾病，失物难寻，多主暗昧之事。\n\n【歌诀】\n官化进神禄，求官应疾速。\n化财占病凶，化父文书遂。\n化子必伤官，化兄家不睦。\n\n【解释】\n官鬼发动化进神，如占求官之事乃大吉之兆，主求官快速，俸增加。\n\n官鬼化财爻，谓之化回头生，如果占病乃是不吉之兆，主病加重，官鬼化父母爻，如占求文书之事，可称心如意。\n\n化子孙谓之化回头克，如果占工作之事，有剥官削职之忧。\n\n官鬼化兄弟谓兄弟连鬼动，主口舌是非，破财，故主家庭不睦。\n\n【详细歌诀】\n官鬼从来克兄弟，婚姻未就生滞疑。\n病困门庭祸祟来，耕种蚕桑皆不利。\n出外逃亡定见灾，词讼官非有囚系。\n买卖财轻赌博输，失脱难寻多暗昧。\n官化官兮病未安，见贵求官事尽难。\n官化文书官未顺，交加争竞鬼相干。\n官化子兮忧自除，常占小口必灾危。\n官化兄兮朋友诈，委托人心不似初。\n官化财兮财自得，赌博抽拈却必输。\n卦中无鬼休谋事，官员不见总空虚。\n\n【解释】\n第一句也是好理解，第二句主要是官鬼爻代表阻滞。\n\n三四句是官鬼代表疾病。\n\n五六句官鬼为灾祸、官司。\n\n七句官鬼泄财坏财之故，八句官鬼为盗贼又主暗昧。"
+-                elif liuqin_fadongyao == "妻财":
+-                    text_fadongyao_description = "【妻财爻发动】\n财动主克父母长辈，不利文书信件，宜求财婚姻生产。\n\n【歌诀】\n财爻化进神，钱财入宅来。\n化官忧戚戚，化子笑哈哈。\n化父宜家长，化兄当破财。\n\n【解释】\n财爻化进神，主财源滚滚，越来越多。\n\n化出官鬼爻主有忧心忡忡之事。\n\n化子孙爻谓之化回头生，主财源根深蒂固，事主顺心。\n\n化父母爻，对家宅、家长都有利，因父母爻为之房宅，父母为之家长。\n\n化兄弟谓之回头克，有破财之忧。\n\n【详细歌诀】\n财爻发动克文书，应学求名总是虚。\n将本经营为大吉，亲姻如意乐无虞。\n行人在外身将动，产妇求财身脱除。\n失物静安家未出，病人伤胃更伤脾。\n子化财兮好望财，财化财兮妇主灾。\n财化官兮防走失，财化文书用可谐。\n财化兄兮财少成，相知掇赚勿交亲。\n财化子兮宜守旧，托用人情不如心。\n\n【解释】\n财动克父，因父母代表名声、文书、学业、成绩，应试求名遇财动肯定是不利的了。\n\n“将来经营为大吉”主要是财爻为财利，为经济效益。\n\n“行人在外身将动，产妇求财易脱除，失物静安家未出，病人伤胃更伤脾”这几句有商确，留待具体断卦时再考证。"
++            text_fadongyao_description = ""
++            # 动爻解说与具体爻位无关，不能只在「初爻」分支里做
++            if liuqin_fadongyao == "父母":
++                text_fadongyao_description = "【父母爻发动】\n父母爻发动主克子孙，婚姻，生意都不利，买卖劳心，费神无得，测行人书信则动，告状有理，利于求求名。\n\n【歌诀】\n父母化父母，进神文书许。\n化子不伤丁，化鬼官迁举。\n化财宅长忧，兄弟为泄气。\n\n【解释】\n父母爻发动化出父母进神，对文书方面的事情有利，如占求文凭、执照、合同之类，马上可以到手。\n\n父母是子孙的忌神，如化出子孙爻无碍，因动爻不克化出之爻。\n\n父母爻化官鬼谓之化回头生，乃是大吉之兆，如占工作升迁之事，非常有利。\n\n父母为之家长，如果化财爻是化回头克，所以不利长辈，宅长之事。\n\n父母化兄弟不好，因父母生兄弟为泄气，所以不利。\n\n【详细歌诀】\n父动当头克子孙，病人无药主昏沉。\n姻亲子息应难得，买卖劳心利不存。\n观望行人书信动，论官下状理先分。\n士人科举登金榜，失物逃亡要诉论。\n父化父兮文不实，举动艰难事非一。\n父化子兮宜退散，纵然忧病还为吉。\n父化同人多口舌，用求宛转须重叠。\n父化财兮交易利，家长不宁求事拙。\n父化官兮家损失，求官必得迁高职。\n卦无父母事无头，更在休囚空费力。\n\n【解释】\n父母当头克了子，[当头]表示发动，因为父母爻是克子孙爻的，所以这样说；在断病时，子孙为医术和医药，父动克了子孙，故代表医生无方或药石无效。\n\n[姻]就是婚姻，子孙为财之原神，父动克子，财之原神被克于婚不利，又子孙为子嗣，子孙受克则子难求；因父母主劳心劳力，父动又克了财源。\n\n父母爻发动主克子孙，婚姻，生意都不利，买卖劳心，费神无得，测行人书信则动，告状有理，利于求求名。\n\n父母主文书、书信，父动有信来了，现在也主有电话或信息来了。\n\n因父主文书、状纸，公告（榜书）。"
++            elif liuqin_fadongyao == "子孙":
++                text_fadongyao_description = "【子孙爻发动】\n子动主伤官败名，不利官人，求病可愈，官司私和，利于求才，求子，生意等吉事。\n\n【歌诀】\n子孙化退神，人财不称情。\n化父田桑败，化财加倍荣。\n化鬼忧生产，兄弟谓相生。\n\n【解释】\n子孙爻乃是福德之神，又是财的根源，可以解忧排难，如果化退神，不论测事、测财都不是好事，因财源化退，必有忧事，所以人和财都不称心。\n\n子孙爻化父母爻谓化回头克，子孙为蚕，又为六畜，花回头克者必受损失。\n\n化财爻大吉，化官鬼，不利产妇，生产不顺利，婴儿有险。\n\n子孙化兄弟是回头生，乃大吉之兆，因兄弟是子孙的原神，子孙是财的根源，忘克财爻，所以是化财加倍荣。\n\n【详细歌诀】\n子孙发动伤官鬼，占病求医身便痊。\n行人买卖身康泰，婚姻喜美是前缘。\n产妇当生子易养，词讼私和不到官。\n谒贵求名休进用，劝君守分听乎天。\n子化子兮阴小凶，举讼兴官理不同。\n子化官兮防祸患，占病忧疑尽不中。\n子化父兮防产妇，无中生有多头绪。\n子化兄兮事不圆，脱诈人情疑莫去。\n\n【解释】\n子孙克制官鬼，第一句比较容易理解，因为子孙为医药，子孙动克鬼病就能愈。\n\n因子孙为福神，所以行人康泰，又子孙为财源，子孙发动生财，买卖自然称心。子孙也是为福神，为快乐，又是财之原神之故。\n\n子孙动了，产妇就要临产了，鬼为阻滞，子孙动克鬼，孩子必然易养（以前孩子生下来，是不易养的，死亡率较高，可能与当时的医学水平用为生水平不高有关）。\n\n因官鬼代表官司，子动制官，就可免了词讼，也就说要和解了。\n\n因官鬼又代表功名，现代为职位晋升，如果子孙动克了官鬼，则功名晋升无望了。"
++            elif liuqin_fadongyao == "兄弟":
++                text_fadongyao_description = "【兄弟爻发动】\n兄动为克妻破财之患，求财，求婚都不利，货物求财要拆本，应学不利。\n\n【歌诀】\n兄弟化退神，凡占无所忌。\n化父妻有灾，化财财未遂。\n化鬼弟有灾，化子却如意。\n\n【解释】\n兄弟乃是劫财之神，宜化退神为吉，凡事无须忌讳。\n\n化父母谓之回头生，因父母生兄弟，兄弟乃克妻财之神，故对妻子钱财奴妾都不利。\n\n兄弟化财爻，求财不遂意。\n\n兄弟化官鬼爻谓之化回头克，主兄弟姐妹有凶灾。\n\n化子孙爻却事事如意，因兄弟是子孙的原神。\n\n【详细歌诀】\n兄弟交重克了财，病人难愈未离灾。\n应举夺标为忌客，官非阴贼耗钱财。\n若带吉神为有助，出路行人未归来。\n货物经商消折本，买婢求妻事不谐。\n兄化兄兮家不足，兄化财兮财反覆。\n兄化官兮休下状，占病难医须见哭。\n兄化文书和改救，人情复喜主无忧。\n兄化子兮忧可散，若问行人信有头。"
++            elif liuqin_fadongyao == "官鬼":
++                text_fadongyao_description = "【官鬼爻发动】\n占功名，官运，丈夫等宜官动，官动主凶，不得外出，婚姻，疾病，失物难寻，多主暗昧之事。\n\n【歌诀】\n官化进神禄，求官应疾速。\n化财占病凶，化父文书遂。\n化子必伤官，化兄家不睦。\n\n【解释】\n官鬼发动化进神，如占求官之事乃大吉之兆，主求官快速，俸增加。\n\n官鬼化财爻，谓之化回头生，如果占病乃是不吉之兆，主病加重，官鬼化父母爻，如占求文书之事，可称心如意。\n\n化子孙谓之化回头克，如果占工作之事，有剥官削职之忧。\n\n官鬼化兄弟谓兄弟连鬼动，主口舌是非，破财，故主家庭不睦。\n\n【详细歌诀】\n官鬼从来克兄弟，婚姻未就生滞疑。\n病困门庭祸祟来，耕种蚕桑皆不利。\n出外逃亡定见灾，词讼官非有囚系。\n买卖财轻赌博输，失脱难寻多暗昧。\n官化官兮病未安，见贵求官事尽难。\n官化文书官未顺，交加争竞鬼相干。\n官化子兮忧自除，常占小口必灾危。\n官化兄兮朋友诈，委托人心不似初。\n官化财兮财自得，赌博抽拈却必输。\n卦中无鬼休谋事，官员不见总空虚。\n\n【解释】\n第一句也是好理解，第二句主要是官鬼爻代表阻滞。\n\n三四句是官鬼代表疾病。\n\n五六句官鬼为灾祸、官司。\n\n七句官鬼泄财坏财之故，八句官鬼为盗贼又主暗昧。"
++            elif liuqin_fadongyao == "妻财":
++                text_fadongyao_description = "【妻财爻发动】\n财动主克父母长辈，不利文书信件，宜求财婚姻生产。\n\n【歌诀】\n财爻化进神，钱财入宅来。\n化官忧戚戚，化子笑哈哈。\n化父宜家长，化兄当破财。\n\n【解释】\n财爻化进神，主财源滚滚，越来越多。\n\n化出官鬼爻主有忧心忡忡之事。\n\n化子孙爻谓之化回头生，主财源根深蒂固，事主顺心。\n\n化父母爻，对家宅、家长都有利，因父母爻为之房宅，父母为之家长。\n\n化兄弟谓之回头克，有破财之忧。\n\n【详细歌诀】\n财爻发动克文书，应学求名总是虚。\n将本经营为大吉，亲姻如意乐无虞。\n行人在外身将动，产妇求财身脱除。\n失物静安家未出，病人伤胃更伤脾。\n子化财兮好望财，财化财兮妇主灾。\n财化官兮防走失，财化文书用可谐。\n财化兄兮财少成，相知掇赚勿交亲。\n财化子兮宜守旧，托用人情不如心。\n\n【解释】\n财动克父，因父母代表名声、文书、学业、成绩，应试求名遇财动肯定是不利的了。\n\n“将来经营为大吉”主要是财爻为财利，为经济效益。\n\n“行人在外身将动，产妇求财易脱除，失物静安家未出，病人伤胃更伤脾”这几句有商确，留待具体断卦时再考证。"
+             text_guaxiang.delete(1.0, tk.END)
+             text_guaxiang.insert(tk.END, text_fadongyao_description)
+             frame4_guaxiang_label_info5.config(text=f"【{liuqin_fadongyao}爻发动】 已更新[卦象解释]")
+@@ -3703,90 +3714,95 @@ def info_save():
+     if hexagram_name_zhugua == "":
+         calculate_hexagram_start()
+         hexagram_name_zhugua = frame1_frame1_label5.cget("text")
+-    else:
+-        ganzhi = label6.cget("text")
+-        zhugua_info1 = frame1_frame1_label5.cget("text") + " " + frame1_frame1_label6.cget("text") + " " + frame1_frame1_label7.cget("text")
+-        hugua_info1 = frame1_frame3_label3.cget("text") + " " + frame1_frame3_label4.cget("text") + " " + frame1_frame3_label5.cget("text")
+-        biangua_info1 = frame1_frame2_label3.cget("text") + " " + frame1_frame2_label4.cget("text") + " " + frame1_frame2_label5.cget("text")
+-        cuogua_info1 = frame1_frame4_label3.cget("text") + " " + frame1_frame4_label4.cget("text") + " " + frame1_frame4_label5.cget("text")
+-        zonggua_info1 = frame1_frame5_label3.cget("text") + " " + frame1_frame5_label4.cget("text") + " " + frame1_frame5_label5.cget("text")
+-        combobox_guaxiang2.set(hexagram_name_zhugua)
+-        search_guaxing_info()
+-        zhugua_info2 = frame4_guaxiang_show.cget("text") + "  " + frame4_guaxiang_label_info1.cget("text") + "  " + frame4_guaxiang_label_info3.cget("text")
+-        hexagram_name_hugua = frame1_frame3_label3.cget("text")
+-        combobox_guaxiang2.set(hexagram_name_hugua)
+-        search_guaxing_info()
+-        hugua_info2 = frame4_guaxiang_show.cget("text") + "  " + frame4_guaxiang_label_info1.cget("text") + "  " + frame4_guaxiang_label_info3.cget("text")
+-        hexagram_name_biangua = frame1_frame2_label3.cget("text")
+-        combobox_guaxiang2.set(hexagram_name_biangua)
+-        search_guaxing_info()
+-        biangua_info2 = frame4_guaxiang_show.cget("text") + "  " + frame4_guaxiang_label_info1.cget("text") + "  " + frame4_guaxiang_label_info3.cget("text")
+-        hexagram_name_cuogua = frame1_frame4_label3.cget("text")
+-        combobox_guaxiang2.set(hexagram_name_cuogua)
+-        search_guaxing_info()
+-        cuogua_info2 = frame4_guaxiang_show.cget("text") + "  " + frame4_guaxiang_label_info1.cget("text") + "  " + frame4_guaxiang_label_info3.cget("text")
+-        hexagram_name_zonggua = frame1_frame5_label3.cget("text")
+-        combobox_guaxiang2.set(hexagram_name_zonggua)
+-        search_guaxing_info()
+-        zonggua_info2 = frame4_guaxiang_show.cget("text") + "  " + frame4_guaxiang_label_info1.cget("text") + "  " + frame4_guaxiang_label_info3.cget("text")
+-        combobox_guaxiang2.set(hexagram_name_zhugua)
+-        search_guaxing_info()
+-        search_guaxing_info2()
+-        update_guaxiang_liushen()
+-        zhugua_liuyao6 = f'上爻：{frame4_guaxiang_label2_correspondence6.cget("text")}→{frame4_guaxiang_label3_correspondence6.cget("text")}  {frame4_guaxiang_label_liushen6.cget("text")}  {frame4_guaxiang_label_position6.cget("text")}'
+-        zhugua_liuyao5 = f'五爻：{frame4_guaxiang_label2_correspondence5.cget("text")}→{frame4_guaxiang_label3_correspondence5.cget("text")}  {frame4_guaxiang_label_liushen5.cget("text")}  {frame4_guaxiang_label_position5.cget("text")}'
+-        zhugua_liuyao4 = f'四爻：{frame4_guaxiang_label2_correspondence4.cget("text")}→{frame4_guaxiang_label3_correspondence4.cget("text")}  {frame4_guaxiang_label_liushen4.cget("text")}  {frame4_guaxiang_label_position4.cget("text")}'
+-        zhugua_liuyao3 = f'三爻：{frame4_guaxiang_label2_correspondence3.cget("text")}→{frame4_guaxiang_label3_correspondence3.cget("text")}  {frame4_guaxiang_label_liushen3.cget("text")}  {frame4_guaxiang_label_position3.cget("text")}'
+-        zhugua_liuyao2 = f'二爻：{frame4_guaxiang_label2_correspondence2.cget("text")}→{frame4_guaxiang_label3_correspondence2.cget("text")}  {frame4_guaxiang_label_liushen2.cget("text")}  {frame4_guaxiang_label_position2.cget("text")}'
+-        zhugua_liuyao1 = f'初爻：{frame4_guaxiang_label2_correspondence1.cget("text")}→{frame4_guaxiang_label3_correspondence1.cget("text")}  {frame4_guaxiang_label_liushen1.cget("text")}  {frame4_guaxiang_label_position1.cget("text")}'
+-        liushen_info_0 = text_guaxiang.get("1.0", "end").strip()
+-        on_liushen_click_liushen(frame4_guaxiang_label_liushen6, 6)
+-        liushen_info_6 = text_guaxiang.get("1.0", "end").strip()
+-        on_liushen_click_liushen(frame4_guaxiang_label_liushen5, 5)
+-        liushen_info_5 = text_guaxiang.get("1.0", "end").strip()
+-        on_liushen_click_liushen(frame4_guaxiang_label_liushen4, 4)
+-        liushen_info_4 = text_guaxiang.get("1.0", "end").strip()
+-        on_liushen_click_liushen(frame4_guaxiang_label_liushen3, 3)
+-        liushen_info_3 = text_guaxiang.get("1.0", "end").strip()
+-        on_liushen_click_liushen(frame4_guaxiang_label_liushen2, 2)
+-        liushen_info_2 = text_guaxiang.get("1.0", "end").strip()
+-        on_liushen_click_liushen(frame4_guaxiang_label_liushen1, 1)
+-        liushen_info_1 = text_guaxiang.get("1.0", "end").strip()
+-        hexagram_name_zhugua = frame1_frame1_label5.cget("text")
+-        combobox_guaxiang2.set(hexagram_name_zhugua)
+-        search_guaxing_info()
+-        shiyaoguanxi_info = label_shiying_info.cget("text").replace("\n", "  ")
+-        chishi_info1 = frame4_guaxiang_label_info4.cget("text")[1:6]
+-        chishi_info2 = text_guaxiang.get("1.0", "end").strip()
+-        search_guaxing_info2()
+-        fadong_info1 = frame4_guaxiang_label_info5.cget("text")[1:6]
+-        fadong_info2 = text_guaxiang.get("1.0", "end").strip()
+-        combobox_guaxiang.set(hexagram_name_zhugua)
+-        guaxiang_search()
+-        zhugua_info_jieshi = text_guaxiang.get("1.0", "end").strip()
+-        guaxiang_info_text = f"{year}年{month}月{day}日 {time_range}\n\n{ganzhi}\n---------------------------\n\n主卦：{zhugua_info1}\n互卦：{hugua_info1}\n变卦：{biangua_info1}\n错卦：{cuogua_info1}\n综卦：{zonggua_info1}\n\n------------------------------------\n\n主卦：{zhugua_info2}\n互卦：{hugua_info2}\n变卦：{biangua_info2}\n错卦：{cuogua_info2}\n综卦：{zonggua_info2}\n\n--------------六爻信息--------------\n\n{zhugua_liuyao6}\n{zhugua_liuyao5}\n{zhugua_liuyao4}\n{zhugua_liuyao3}\n{zhugua_liuyao2}\n{zhugua_liuyao1}\n\n--------------世爻关系--------------\n\n{shiyaoguanxi_info}\n\n-------------{chishi_info1}-------------\n\n{chishi_info2}\n\n-------------{fadong_info1}-------------\n\n{fadong_info2}\n\n--------------主卦六神--------------\n\n上爻{liushen_info_6}\n\n五爻{liushen_info_5}\n\n四爻{liushen_info_4}\n\n三爻{liushen_info_3}\n\n二爻{liushen_info_2}\n\n除爻{liushen_info_1}\n\n--------------六神含义--------------\n\n{liushen_info_0}\n\n--------------主卦解释--------------\n\n{zhugua_info_jieshi}"
+-        current_time = datetime.datetime.now().strftime("%Y-%m-%d %H-%M-%S")
+-        file_name = f"梅花易数 {current_time}.txt"
+-        if info_save_set2_var.get():
++    if hexagram_name_zhugua == "":
++        messagebox.showinfo("导出信息", "还没有卦象，请先起卦。")
++        return
++    ganzhi = label6.cget("text")
++    zhugua_info1 = frame1_frame1_label5.cget("text") + " " + frame1_frame1_label6.cget("text") + " " + frame1_frame1_label7.cget("text")
++    hugua_info1 = frame1_frame3_label3.cget("text") + " " + frame1_frame3_label4.cget("text") + " " + frame1_frame3_label5.cget("text")
++    biangua_info1 = frame1_frame2_label3.cget("text") + " " + frame1_frame2_label4.cget("text") + " " + frame1_frame2_label5.cget("text")
++    cuogua_info1 = frame1_frame4_label3.cget("text") + " " + frame1_frame4_label4.cget("text") + " " + frame1_frame4_label5.cget("text")
++    zonggua_info1 = frame1_frame5_label3.cget("text") + " " + frame1_frame5_label4.cget("text") + " " + frame1_frame5_label5.cget("text")
++    combobox_guaxiang2.set(hexagram_name_zhugua)
++    search_guaxing_info()
++    zhugua_info2 = frame4_guaxiang_show.cget("text") + "  " + frame4_guaxiang_label_info1.cget("text") + "  " + frame4_guaxiang_label_info3.cget("text")
++    hexagram_name_hugua = frame1_frame3_label3.cget("text")
++    combobox_guaxiang2.set(hexagram_name_hugua)
++    search_guaxing_info()
++    hugua_info2 = frame4_guaxiang_show.cget("text") + "  " + frame4_guaxiang_label_info1.cget("text") + "  " + frame4_guaxiang_label_info3.cget("text")
++    hexagram_name_biangua = frame1_frame2_label3.cget("text")
++    combobox_guaxiang2.set(hexagram_name_biangua)
++    search_guaxing_info()
++    biangua_info2 = frame4_guaxiang_show.cget("text") + "  " + frame4_guaxiang_label_info1.cget("text") + "  " + frame4_guaxiang_label_info3.cget("text")
++    hexagram_name_cuogua = frame1_frame4_label3.cget("text")
++    combobox_guaxiang2.set(hexagram_name_cuogua)
++    search_guaxing_info()
++    cuogua_info2 = frame4_guaxiang_show.cget("text") + "  " + frame4_guaxiang_label_info1.cget("text") + "  " + frame4_guaxiang_label_info3.cget("text")
++    hexagram_name_zonggua = frame1_frame5_label3.cget("text")
++    combobox_guaxiang2.set(hexagram_name_zonggua)
++    search_guaxing_info()
++    zonggua_info2 = frame4_guaxiang_show.cget("text") + "  " + frame4_guaxiang_label_info1.cget("text") + "  " + frame4_guaxiang_label_info3.cget("text")
++    combobox_guaxiang2.set(hexagram_name_zhugua)
++    search_guaxing_info()
++    search_guaxing_info2()
++    update_guaxiang_liushen()
++    zhugua_liuyao6 = f'上爻：{frame4_guaxiang_label2_correspondence6.cget("text")}→{frame4_guaxiang_label3_correspondence6.cget("text")}  {frame4_guaxiang_label_liushen6.cget("text")}  {frame4_guaxiang_label_position6.cget("text")}'
++    zhugua_liuyao5 = f'五爻：{frame4_guaxiang_label2_correspondence5.cget("text")}→{frame4_guaxiang_label3_correspondence5.cget("text")}  {frame4_guaxiang_label_liushen5.cget("text")}  {frame4_guaxiang_label_position5.cget("text")}'
++    zhugua_liuyao4 = f'四爻：{frame4_guaxiang_label2_correspondence4.cget("text")}→{frame4_guaxiang_label3_correspondence4.cget("text")}  {frame4_guaxiang_label_liushen4.cget("text")}  {frame4_guaxiang_label_position4.cget("text")}'
++    zhugua_liuyao3 = f'三爻：{frame4_guaxiang_label2_correspondence3.cget("text")}→{frame4_guaxiang_label3_correspondence3.cget("text")}  {frame4_guaxiang_label_liushen3.cget("text")}  {frame4_guaxiang_label_position3.cget("text")}'
++    zhugua_liuyao2 = f'二爻：{frame4_guaxiang_label2_correspondence2.cget("text")}→{frame4_guaxiang_label3_correspondence2.cget("text")}  {frame4_guaxiang_label_liushen2.cget("text")}  {frame4_guaxiang_label_position2.cget("text")}'
++    zhugua_liuyao1 = f'初爻：{frame4_guaxiang_label2_correspondence1.cget("text")}→{frame4_guaxiang_label3_correspondence1.cget("text")}  {frame4_guaxiang_label_liushen1.cget("text")}  {frame4_guaxiang_label_position1.cget("text")}'
++    liushen_info_0 = text_guaxiang.get("1.0", "end").strip()
++    on_liushen_click_liushen(frame4_guaxiang_label_liushen6, 6)
++    liushen_info_6 = text_guaxiang.get("1.0", "end").strip()
++    on_liushen_click_liushen(frame4_guaxiang_label_liushen5, 5)
++    liushen_info_5 = text_guaxiang.get("1.0", "end").strip()
++    on_liushen_click_liushen(frame4_guaxiang_label_liushen4, 4)
++    liushen_info_4 = text_guaxiang.get("1.0", "end").strip()
++    on_liushen_click_liushen(frame4_guaxiang_label_liushen3, 3)
++    liushen_info_3 = text_guaxiang.get("1.0", "end").strip()
++    on_liushen_click_liushen(frame4_guaxiang_label_liushen2, 2)
++    liushen_info_2 = text_guaxiang.get("1.0", "end").strip()
++    on_liushen_click_liushen(frame4_guaxiang_label_liushen1, 1)
++    liushen_info_1 = text_guaxiang.get("1.0", "end").strip()
++    hexagram_name_zhugua = frame1_frame1_label5.cget("text")
++    combobox_guaxiang2.set(hexagram_name_zhugua)
++    search_guaxing_info()
++    shiyaoguanxi_info = label_shiying_info.cget("text").replace("\n", "  ")
++    chishi_info1 = frame4_guaxiang_label_info4.cget("text")[1:6]
++    chishi_info2 = text_guaxiang.get("1.0", "end").strip()
++    search_guaxing_info2()
++    fadong_info1 = frame4_guaxiang_label_info5.cget("text")[1:6]
++    fadong_info2 = text_guaxiang.get("1.0", "end").strip()
++    combobox_guaxiang.set(hexagram_name_zhugua)
++    guaxiang_search()
++    zhugua_info_jieshi = text_guaxiang.get("1.0", "end").strip()
++    guaxiang_info_text = f"{year}年{month}月{day}日 {time_range}\n\n{ganzhi}\n---------------------------\n\n主卦：{zhugua_info1}\n互卦：{hugua_info1}\n变卦：{biangua_info1}\n错卦：{cuogua_info1}\n综卦：{zonggua_info1}\n\n------------------------------------\n\n主卦：{zhugua_info2}\n互卦：{hugua_info2}\n变卦：{biangua_info2}\n错卦：{cuogua_info2}\n综卦：{zonggua_info2}\n\n--------------六爻信息--------------\n\n{zhugua_liuyao6}\n{zhugua_liuyao5}\n{zhugua_liuyao4}\n{zhugua_liuyao3}\n{zhugua_liuyao2}\n{zhugua_liuyao1}\n\n--------------世爻关系--------------\n\n{shiyaoguanxi_info}\n\n-------------{chishi_info1}-------------\n\n{chishi_info2}\n\n-------------{fadong_info1}-------------\n\n{fadong_info2}\n\n--------------主卦六神--------------\n\n上爻{liushen_info_6}\n\n五爻{liushen_info_5}\n\n四爻{liushen_info_4}\n\n三爻{liushen_info_3}\n\n二爻{liushen_info_2}\n\n除爻{liushen_info_1}\n\n--------------六神含义--------------\n\n{liushen_info_0}\n\n--------------主卦解释--------------\n\n{zhugua_info_jieshi}"
++    current_time = datetime.datetime.now().strftime("%Y-%m-%d %H-%M-%S")
++    file_name = os.path.abspath(f"梅花易数 {current_time}.txt")
++    if info_save_set2_var.get():
++        content = text_guaxiang5.get(1.0, tk.END).strip()
++        if not content:
++            query_button_click()
+             content = text_guaxiang5.get(1.0, tk.END).strip()
+-            if not content:
+-                query_button_click()
+-                content = text_guaxiang5.get(1.0, tk.END).strip()
+-            year = year_combobox.get()
+-            month = month_combobox.get()
+-            day = day_combobox.get()
+-            time = time_combobox.get()
+-            full_content = f"{guaxiang_info_text}\n\n\n------------------------------------\n------------------------------------\n--------------时辰信息--------------\n------------------------------------\n------------------------------------\n\n\n查询时间：{year}年{month}月{day}日 {time}\n------------------------------------\n{content}"
+-            with open(file_name, "w", encoding="utf-8") as file:
+-                file.write(full_content)
+-        else:
+-            with open(file_name, "w", encoding="utf-8") as file:
+-                file.write(guaxiang_info_text)
++        year = year_combobox.get()
++        month = month_combobox.get()
++        day = day_combobox.get()
++        time = time_combobox.get()
++        full_content = f"{guaxiang_info_text}\n\n\n------------------------------------\n------------------------------------\n--------------时辰信息--------------\n------------------------------------\n------------------------------------\n\n\n查询时间：{year}年{month}月{day}日 {time}\n------------------------------------\n{content}"
++        with open(file_name, "w", encoding="utf-8") as file:
++            file.write(full_content)
++    else:
++        with open(file_name, "w", encoding="utf-8") as file:
++            file.write(guaxiang_info_text)
++    file_path = os.path.abspath(file_name)
+     if info_save_set1_var.get():
+         try:
+-            os.startfile(file_name)
+-        except Exception as e:
+-            error = e
++            os.startfile(file_path)
++        except OSError:
++            messagebox.showinfo("导出信息", "已导出到：\n" + file_path)
++    else:
++        messagebox.showinfo("导出信息", "已导出到：\n" + file_path)
+ 
+     root.focus_set()
+ 

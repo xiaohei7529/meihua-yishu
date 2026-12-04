@@ -9,6 +9,7 @@ tools/
   fix_decompiler_strings.py  修 uncompyle6 的字符串污染（以字节码常量为基准）
   gen_diffs.py               重新生成两份对照 diff（UTF-8 落盘）
   smoke_qigua.py             界面级冒烟：直接驱动「以数或字起卦」跑一批输入
+  smoke_export.py            界面级冒烟：导出信息 + 动爻解说 + 世应五行
 ```
 
 ## 依赖
@@ -91,7 +92,8 @@ git 会把结果判成二进制。脚本用 `subprocess` 抓 stdout 字节、以
 ```powershell
 python -m unittest discover -s tests -v      # test_tools.py 会用仓库里的 exe 跑一遍
 python tools/gen_diffs.py --check            # 生成结果应与已提交的 diff 逐字节一致
-python tools/smoke_qigua.py                  # 界面级冒烟（需要桌面会话）
+python tools/smoke_qigua.py                  # 起卦冒烟（需要桌面会话）
+python tools/smoke_export.py                 # 导出/动爻/世应冒烟（需要桌面会话）
 ```
 
 `tests/test_tools.py` 固定了本 exe 的归档头、条目分布、入口脚本元数据，以及两份 diff
@@ -109,6 +111,18 @@ python tools/smoke_qigua.py --screenshot _work/qigua.png   # 顺手截最后一�
 ```
 
 它需要真实桌面（会创建 Tk 窗口），所以不进 `unittest`；`--screenshot` 依赖 Pillow。
+
+## 界面级冒烟 `smoke_export.py`
+
+「导出信息」这条链路牵出过三个同源缺陷（变量只在某个 `if` 分支里赋值）：
+世应五行里的 `wuhang_yingyao`、动爻解说里的 `text_fadongyao_description`、
+以及 `info_save` 的「先起卦」分支不进入后续拼装。这个脚本把三条都盯住：
+
+* 动爻 1~6 各取一个输入，要求 `text_guaxiang` 有解说文本；
+* 导出两种模式各跑一次：勾选「完成打开」→ 应交给系统打开；未勾选 → 应弹提示给出路径；
+* 导出的文件必须存在、内容 >1000 字且含「六爻信息」段。
+
+导出写到系统临时目录，跑完自动清理；`messagebox` 与 `os.startfile` 被替换成记录器，不会真的弹窗或开记事本。
 
 ## 行尾说明
 

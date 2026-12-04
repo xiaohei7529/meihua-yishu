@@ -25,6 +25,18 @@
 
 ### 修复
 
+- **「导出信息」点了没反应**：三处同源缺陷（都是「变量只在某个 if 分支里赋值」）：
+  - `search_guaxing_info` 里**应爻五行的取值被嵌在 `position_index == 1` 的 else 里**，
+    世爻不在初爻时 `wuhang_yingyao` 从未赋值 → `UnboundLocalError`，整个导出中断；
+  - `search_guaxing_info2` 里**动爻解说链被塞进 `else`**（只有初爻才执行），
+    动爻在 2~6 爻时 `text_fadongyao_description` 未定义；
+  - `info_save` 的「主卦为空就先起卦」只在 if 分支里算，拼装写在 else 里，起卦后不进入拼装。
+
+  三处都按「渲染/取值无条件、分支只做选择」重排；世应改成 `{爻位: 标签}` 映射后各取各的；
+  动爻解说加空串兜底；导出改为写绝对路径，并在「未勾选完成打开」或自动打开失败时用
+  `messagebox` 告知文件位置（以前成功后完全没有可见反馈）。
+- **五行结果默认值**：`wuhang_result_*1/2` 原先只在「非未知关系」时赋值、后面无条件使用，
+  现改为带默认值的成对赋值（当前 `element_map` 修好后走不到未知关系，属于预防）。
 - **「以数或字起卦」在体卦为下卦时静默失效**（输入「祐」提示「输入内容不是有效数字」）：
   `calculate_hexagram_shu_zi` 把整段渲染塞进了 `if hexagram_yao0 == "上卦":`，
   而 `else:` 只写 `body_element_* = lower_element_*` —— 这些 `upper_/lower_element_*`
@@ -47,6 +59,8 @@
   对修复前的快照会准确报出 10 个未定义变量。
 - 新增 `tools/smoke_qigua.py`：界面级冒烟，把 `calculate_hexagram_start` 直接调起来跑
  12 组输入（单字/多字/空格分隔/三位/四位/空/非法字符），异常与漏出卦都算失败。
+- 新增 `tools/smoke_export.py`：导出 + 动爻解说 + 世应五行的冒烟，覆盖 6 个动爻位、
+  两种导出模式（自动打开 / 仅提示），导出写系统临时目录，跑完清理。
 
 ## v1.0.0 — 2026-12-04
 
