@@ -25,10 +25,28 @@
 
 ### 修复
 
+- **「以数或字起卦」在体卦为下卦时静默失效**（输入「祐」提示「输入内容不是有效数字」）：
+  `calculate_hexagram_shu_zi` 把整段渲染塞进了 `if hexagram_yao0 == "上卦":`，
+  而 `else:` 只写 `body_element_* = lower_element_*` —— 这些 `upper_/lower_element_*`
+  仅在 if 分支里算过，于是动爻落在 4~6 爻（体卦在下卦）时抛 `UnboundLocalError`，
+  被 tkinter 回调吞掉，界面停在上一条提示。
+  叠加第二处：`if len(numbers) >= 4 / == 3 / else` 的 `else` 对「1~2 个数字」的输入
+  （单字就是这一类）无条件写「输入内容不是有效数字」且不 return，所以单字起卦必现该提示。
+  现按 `update_hexagram_label` 的正确结构重排：体/用标记改成两个独立 if、渲染块无条件执行、
+  末尾 if/else 只负责选体用；并给空输入补了「请输入数字或汉字」。
+  验证：祐 → 数字 9 → 主卦 乾为天、变卦 泽天夬（此前必崩）。
 - 解包器把 PYZ 里的「包」和「仅大小写不同的模块」写到同一路径，Windows 下互相覆盖：
   `lunar_python.EightChar`（4349 字节模块）曾被 198 字节的 `eightchar` 包 `__init__` 覆盖。
   现按 `ispkg` 落成 `<pkg>/__init__.pyc`，419 个条目（364 模块 + 55 包）全部保留；
   若仍有冲突则加 `__caseN` 后缀并打印告警。
+
+### 测试
+
+- `tests/test_source_sanity.py` 增加 `StrokeQueryBranchTest`：用 AST 检查
+  「else 分支不得读取只在 if 里赋值的变量」「渲染块不得嵌在体用分支里」，
+  对修复前的快照会准确报出 10 个未定义变量。
+- 新增 `tools/smoke_qigua.py`：界面级冒烟，把 `calculate_hexagram_start` 直接调起来跑
+ 12 组输入（单字/多字/空格分隔/三位/四位/空/非法字符），异常与漏出卦都算失败。
 
 ## v1.0.0 — 2026-12-04
 

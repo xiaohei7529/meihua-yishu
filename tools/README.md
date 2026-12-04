@@ -1,12 +1,14 @@
 # tools —— 反编译还原流水线
 
-三个脚本把「从 exe 回到可维护源码」这件事做成可重放的动作。默认都在仓库根目录执行。
+三个脚本把「从 exe 回到可维护源码」这件事做成可重放的动作；另有一个界面级冒烟脚本。
+默认都在仓库根目录执行。
 
 ```
 tools/
   unpack_pyinstaller.py      解包 PyInstaller onefile（CArchive + PYZ）
   fix_decompiler_strings.py  修 uncompyle6 的字符串污染（以字节码常量为基准）
   gen_diffs.py               重新生成两份对照 diff（UTF-8 落盘）
+  smoke_qigua.py             界面级冒烟：直接驱动「以数或字起卦」跑一批输入
 ```
 
 ## 依赖
@@ -84,15 +86,29 @@ python tools/gen_diffs.py --check  # 只比较，有差异退出码 1
 git 会把结果判成二进制。脚本用 `subprocess` 抓 stdout 字节、以 UTF-8 落盘，并关掉
 `core.quotepath` 让中文路径可读。
 
-## 验证这三位还能用
+## 验证这几位还能用
 
 ```powershell
 python -m unittest discover -s tests -v      # test_tools.py 会用仓库里的 exe 跑一遍
 python tools/gen_diffs.py --check            # 生成结果应与已提交的 diff 逐字节一致
+python tools/smoke_qigua.py                  # 界面级冒烟（需要桌面会话）
 ```
 
 `tests/test_tools.py` 固定了本 exe 的归档头、条目分布、入口脚本元数据，以及两份 diff
 必须是「无 BOM 的 UTF-8 文本」——最后这条挡的是上面那个 UTF-16 回归。
+
+## 界面级冒烟 `smoke_qigua.py`
+
+起卦逻辑写在 tkinter 回调里，单元测试碰不到；而回调抛异常会被 Tk 吞掉，界面上只表现为
+「点了没反应」。这个脚本把 `calculate_hexagram_start` 直接调起来跑 12 组输入
+（单字、多字、空格分隔、三位、四位、空、非法字符），任一抛异常或算不出主卦即非零退出。
+
+```powershell
+python tools/smoke_qigua.py
+python tools/smoke_qigua.py --screenshot _work/qigua.png   # 顺手截最后一张界面
+```
+
+它需要真实桌面（会创建 Tk 窗口），所以不进 `unittest`；`--screenshot` 依赖 Pillow。
 
 ## 行尾说明
 

@@ -136,5 +136,80 @@ class AdapterModuleTest(unittest.TestCase):
         self.assertGreaterEqual(self.zdic_api.DEFAULT_RETRIES, 1)
 
 
+class StrokeQueryBranchTest(unittest.TestCase):
+    """「以数或字起卦」里体用分支必须两侧都赋值。
+
+    历史缺陷：`calculate_hexagram_shu_zi` 把整段渲染塞进 `if hexagram_yao0 == "上卦":`，
+    `else:` 只写 `body_element_* = lower_element_*`，而这些变量仅在 if 里定义过。
+    动爻落在 4~6 爻（体卦在下卦）时抛 UnboundLocalError，被 tkinter 吞掉，
+    界面停在上一句话——表现为「输入了字，却提示不是有效数字，卦象不动」。
+    """
+
+    def _yao0_branches(self):
+        func = find_function("calculate_hexagram_shu_zi")
+        self.assertIsNotNone(func, "calculate_hexagram_shu_zi 不存在")
+        branches = []
+        for node in ast.walk(func):
+            if not isinstance(node, ast.If) or not node.orelse:
+                continue
+            test_src = ast.get_source_segment(TEXT, node.test) or ""
+            if "hexagram_yao0" in test_src:
+                branches.append(node)
+        return func, branches
+
+    @staticmethod
+    def _names(nodes, ctx):
+        found = set()
+        for stmt in nodes:
+            for t in ast.walk(stmt):
+                if isinstance(t, ast.Name) and isinstance(t.ctx, ctx):
+                    found.add(t.id)
+        return found
+
+    def test_else_does_not_use_names_defined_only_in_if(self):
+        """else 分支读取的变量，不能只在 if 分支里赋值过。
+
+        旧代码正是这样：upper_element_* / lower_element_* 全在 if 里算，
+        else 直接拿来用 → 体卦在下卦时 UnboundLocalError。
+        """
+        func, branches = self._yao0_branches()
+        self.assertTrue(branches, "找不到针对 hexagram_yao0 的 if/else 分支")
+
+        for node in branches:
+            bound_in_body = self._names(node.body, ast.Store)
+            body_ids = {id(n) for stmt in node.body for n in ast.walk(stmt)}
+            bound_elsewhere = {
+                t.id
+                for t in ast.walk(func)
+                if isinstance(t, ast.Name) and isinstance(t.ctx, ast.Store) and id(t) not in body_ids
+            }
+            risky = (self._names(node.orelse, ast.Load) & bound_in_body) - bound_elsewhere
+            self.assertEqual(
+                sorted(risky),
+                [],
+                "else 分支用到了只在 if 里赋值的变量（第 %d 行的分支）" % node.lineno,
+            )
+
+    def test_render_block_is_not_nested_in_body_use_branch(self):
+        """渲染块（含 label9 过程说明）必须在分支之外无条件执行。"""
+        func = find_function("calculate_hexagram_shu_zi")
+        render_lines = []
+        for node in ast.walk(func):
+            if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "config":
+                seg = ast.get_source_segment(TEXT, node) or ""
+                if node.lineno and "process_details" in seg:
+                    render_lines.append(node.lineno)
+        self.assertTrue(render_lines, "找不到 label9 的过程说明渲染")
+        render_line = min(render_lines)
+        _func, branches = self._yao0_branches()
+        self.assertTrue(branches, "找不到针对 hexagram_yao0 的 if/else 分支")
+        for node in branches:
+            self.assertLess(
+                render_line,
+                node.lineno,
+                "渲染 %d 行被塞进了 %d 行的体用分支里" % (render_line, node.lineno),
+            )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

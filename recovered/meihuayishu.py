@@ -2173,6 +2173,9 @@ def calculate_hexagram_shu_zi():
 
     elif len(numbers) == 1:
         pass
+    if not numbers:
+        label9.config(text="请输入数字或汉字")
+        return
     num = numbers[0]
     digits = [int(d) for d in num]
     if len(digits) == 1:
@@ -2284,7 +2287,7 @@ def calculate_hexagram_shu_zi():
                 label9.config(text="输入内容不是有效数字")
 
         else:
-            label9.config(text="输入内容不是有效数字")
+            pass  # 1~2 个数字的分支在上面已算过，这里不报错
         trigrams = [
          '☷ 坤', '☰ 乾', '☱ 兑', '☲ 离', '☳ 震', '☴ 巽', '☵ 坎', 
          '☶ 艮']
@@ -2397,110 +2400,120 @@ def calculate_hexagram_shu_zi():
             if hexagram_yao1 == "下卦":
                 frame1_frame1_label1.config(text="体")
                 frame1_frame1_label2.config(text="用")
+        if hexagram_yao0 == "下卦":
+            if hexagram_yao1 == "上卦":
+                frame1_frame1_label1.config(text="用")
+                frame1_frame1_label2.config(text="体")
+        upper_hexagram_name = trigrams[upper_value].split()[1]
+        lower_hexagram_name = trigrams[lower_value].split()[1]
+        upper_element_zhugua = element_map.get(upper_hexagram_name, "未知")
+        lower_element_zhugua = element_map.get(lower_hexagram_name, "未知")
+        upper_color_zhugua = element_color_map.get(upper_element_zhugua, "black")
+        lower_color_zhugua = element_color_map.get(lower_element_zhugua, "black")
+        frame1_frame1_label3.config(text=upper_element_zhugua, fg=upper_color_zhugua)
+        frame1_frame1_label4.config(text=lower_element_zhugua, fg=lower_color_zhugua)
+        upper_element_biangua = element_map.get(biangua_shanggua_hexagram, "未知")
+        lower_element_biangua = element_map.get(biangua_xiagua_hexagram, "未知")
+        upper_color_biangua = element_color_map.get(upper_element_biangua, "black")
+        lower_color_biangua = element_color_map.get(lower_element_biangua, "black")
+        frame1_frame2_label1.config(text=upper_element_biangua, fg=upper_color_biangua)
+        frame1_frame2_label2.config(text=lower_element_biangua, fg=lower_color_biangua)
+        hugua_labels = [
+         label_yao_hugua_06, 
+         label_yao_hugua_05, 
+         label_yao_hugua_04, 
+         label_yao_hugua_03, 
+         label_yao_hugua_02, 
+         label_yao_hugua_01]
+        upper_mutual_yao = trigram_yao[upper_mutual_hexagram]
+        lower_mutual_yao = trigram_yao[lower_mutual_hexagram]
+        for i in range(6):
+            if i < 3:
+                hugua_labels[i].config(text=(yangyao if upper_mutual_yao[i] == 1 else yinyao))
             else:
-                if hexagram_yao0 == "下卦":
-                    if hexagram_yao1 == "上卦":
-                        frame1_frame1_label1.config(text="用")
-                        frame1_frame1_label2.config(text="体")
-            upper_hexagram_name = trigrams[upper_value].split()[1]
-            lower_hexagram_name = trigrams[lower_value].split()[1]
-            upper_element_zhugua = element_map.get(upper_hexagram_name, "未知")
-            lower_element_zhugua = element_map.get(lower_hexagram_name, "未知")
-            upper_color_zhugua = element_color_map.get(upper_element_zhugua, "black")
-            lower_color_zhugua = element_color_map.get(lower_element_zhugua, "black")
-            frame1_frame1_label3.config(text=upper_element_zhugua, fg=upper_color_zhugua)
-            frame1_frame1_label4.config(text=lower_element_zhugua, fg=lower_color_zhugua)
-            upper_element_biangua = element_map.get(biangua_shanggua_hexagram, "未知")
-            lower_element_biangua = element_map.get(biangua_xiagua_hexagram, "未知")
-            upper_color_biangua = element_color_map.get(upper_element_biangua, "black")
-            lower_color_biangua = element_color_map.get(lower_element_biangua, "black")
-            frame1_frame2_label1.config(text=upper_element_biangua, fg=upper_color_biangua)
-            frame1_frame2_label2.config(text=lower_element_biangua, fg=lower_color_biangua)
-            hugua_labels = [
-             label_yao_hugua_06, 
-             label_yao_hugua_05, 
-             label_yao_hugua_04, 
-             label_yao_hugua_03, 
-             label_yao_hugua_02, 
-             label_yao_hugua_01]
-            upper_mutual_yao = trigram_yao[upper_mutual_hexagram]
-            lower_mutual_yao = trigram_yao[lower_mutual_hexagram]
-            for i in range(6):
-                if i < 3:
-                    hugua_labels[i].config(text=(yangyao if upper_mutual_yao[i] == 1 else yinyao))
-                else:
-                    hugua_labels[i].config(text=(yangyao if lower_mutual_yao[i - 3] == 1 else yinyao))
+                hugua_labels[i].config(text=(yangyao if lower_mutual_yao[i - 3] == 1 else yinyao))
 
-            upper_element_hugua = element_map.get(upper_mutual_hexagram, "未知")
-            lower_element_hugua = element_map.get(lower_mutual_hexagram, "未知")
-            upper_color_hugua = element_color_map.get(upper_element_hugua, "black")
-            lower_color_hugua = element_color_map.get(lower_element_hugua, "black")
-            frame1_frame3_label1.config(text=upper_element_hugua, fg=upper_color_hugua)
-            frame1_frame3_label2.config(text=lower_element_hugua, fg=lower_color_hugua)
-            yao_labels = [
-             label_yao_06, 
-             label_yao_05, 
-             label_yao_04, 
-             label_yao_03, 
-             label_yao_02, 
-             label_yao_01]
-            yao_values = [label.cget("text") for label in yao_labels]
-            cuogua_values = [change_yao(yao) for yao in yao_values]
-            cuogua_labels = [
-             label_yao_cuogua_06, 
-             label_yao_cuogua_05, 
-             label_yao_cuogua_04, 
-             label_yao_cuogua_03, 
-             label_yao_cuogua_02, 
-             label_yao_cuogua_01]
-            for i, label in enumerate(cuogua_labels):
-                label.config(text=(cuogua_values[i]))
+        upper_element_hugua = element_map.get(upper_mutual_hexagram, "未知")
+        lower_element_hugua = element_map.get(lower_mutual_hexagram, "未知")
+        upper_color_hugua = element_color_map.get(upper_element_hugua, "black")
+        lower_color_hugua = element_color_map.get(lower_element_hugua, "black")
+        frame1_frame3_label1.config(text=upper_element_hugua, fg=upper_color_hugua)
+        frame1_frame3_label2.config(text=lower_element_hugua, fg=lower_color_hugua)
+        yao_labels = [
+         label_yao_06, 
+         label_yao_05, 
+         label_yao_04, 
+         label_yao_03, 
+         label_yao_02, 
+         label_yao_01]
+        yao_values = [label.cget("text") for label in yao_labels]
+        cuogua_values = [change_yao(yao) for yao in yao_values]
+        cuogua_labels = [
+         label_yao_cuogua_06, 
+         label_yao_cuogua_05, 
+         label_yao_cuogua_04, 
+         label_yao_cuogua_03, 
+         label_yao_cuogua_02, 
+         label_yao_cuogua_01]
+        for i, label in enumerate(cuogua_labels):
+            label.config(text=(cuogua_values[i]))
 
-            upper_cuogua_yao = cuogua_values[0:3]
-            lower_cuogua_yao = cuogua_values[3:6]
-            upper_cuogua_hexagram = get_trigram_name([1 if yao == yangyao else 0 for yao in upper_cuogua_yao])
-            lower_cuogua_hexagram = get_trigram_name([1 if yao == yangyao else 0 for yao in lower_cuogua_yao])
-            upper_element_cuogua = element_map.get(upper_cuogua_hexagram, "未知")
-            lower_element_cuogua = element_map.get(lower_cuogua_hexagram, "未知")
-            upper_color_cuogua = element_color_map.get(upper_element_cuogua, "black")
-            lower_color_cuogua = element_color_map.get(lower_element_cuogua, "black")
-            frame1_frame4_label1.config(text=upper_element_cuogua, fg=upper_color_cuogua)
-            frame1_frame4_label2.config(text=lower_element_cuogua, fg=lower_color_cuogua)
-            zonggua_values = list(reversed(yao_values))
-            zonggua_labels = [
-             label_yao_zonggua_06, 
-             label_yao_zonggua_05, 
-             label_yao_zonggua_04, 
-             label_yao_zonggua_03, 
-             label_yao_zonggua_02, 
-             label_yao_zonggua_01]
-            for i, label in enumerate(zonggua_labels):
-                label.config(text=(zonggua_values[i]))
+        upper_cuogua_yao = cuogua_values[0:3]
+        lower_cuogua_yao = cuogua_values[3:6]
+        upper_cuogua_hexagram = get_trigram_name([1 if yao == yangyao else 0 for yao in upper_cuogua_yao])
+        lower_cuogua_hexagram = get_trigram_name([1 if yao == yangyao else 0 for yao in lower_cuogua_yao])
+        upper_element_cuogua = element_map.get(upper_cuogua_hexagram, "未知")
+        lower_element_cuogua = element_map.get(lower_cuogua_hexagram, "未知")
+        upper_color_cuogua = element_color_map.get(upper_element_cuogua, "black")
+        lower_color_cuogua = element_color_map.get(lower_element_cuogua, "black")
+        frame1_frame4_label1.config(text=upper_element_cuogua, fg=upper_color_cuogua)
+        frame1_frame4_label2.config(text=lower_element_cuogua, fg=lower_color_cuogua)
+        zonggua_values = list(reversed(yao_values))
+        zonggua_labels = [
+         label_yao_zonggua_06, 
+         label_yao_zonggua_05, 
+         label_yao_zonggua_04, 
+         label_yao_zonggua_03, 
+         label_yao_zonggua_02, 
+         label_yao_zonggua_01]
+        for i, label in enumerate(zonggua_labels):
+            label.config(text=(zonggua_values[i]))
 
-            upper_zonggua_yao = zonggua_values[0:3]
-            lower_zonggua_yao = zonggua_values[3:6]
-            upper_zonggua_hexagram = get_trigram_name([1 if yao == yangyao else 0 for yao in upper_zonggua_yao])
-            lower_zonggua_hexagram = get_trigram_name([1 if yao == yangyao else 0 for yao in lower_zonggua_yao])
-            upper_element_zonggua = element_map.get(upper_zonggua_hexagram, "未知")
-            lower_element_zonggua = element_map.get(lower_zonggua_hexagram, "未知")
-            upper_color_zonggua = element_color_map.get(upper_element_zonggua, "black")
-            lower_color_zonggua = element_color_map.get(lower_element_zonggua, "black")
-            frame1_frame5_label1.config(text=upper_element_zonggua, fg=upper_color_zonggua)
-            frame1_frame5_label2.config(text=lower_element_zonggua, fg=lower_color_zonggua)
-            numbers_plus = format_numbers(numbers)
-            process_details = f"数字：{numbers_plus}  时辰{hour}\n上卦：除8计算得余数 {upper_value} 为{upper_hexagram_name}卦\n下卦：除8计算得余数 {lower_value} 为{lower_hexagram_name}卦\n动爻：除6计算得余数 {moving_line_value} 为{moving_line_description}\n体卦：{hexagram_yao0}无动爻，体卦为{body_hexagram}卦\n用卦：{hexagram_yao1}有动爻，用卦为{use_hexagram}卦\n---------------------------\n主卦：上卦为{upper_hexagram_name}卦，下卦为{lower_hexagram_name}卦\n互卦：三四五{upper_mutual_hexagram}卦，二三四{lower_mutual_hexagram}卦\n变卦：{moving_line_description}变{bianyao_bianhua1}，变卦为{biangua_hexagram}卦\n错卦：上卦为{upper_cuogua_hexagram}卦，下卦为{lower_cuogua_hexagram}卦\n综卦：上卦为{upper_zonggua_hexagram}卦，下卦为{lower_zonggua_hexagram}卦\n"
-            label9.config(text=process_details)
-            if hexagram_yao0 == "上卦":
-                body_element_zhugua = upper_element_zhugua
-                use_element_zhugua = lower_element_zhugua
-                body_element_biangua = upper_element_biangua
-                use_element_biangua = lower_element_biangua
-                body_element_hugua = upper_element_hugua
-                use_element_hugua = lower_element_hugua
-                body_element_cuogua = upper_element_cuogua
-                use_element_cuogua = lower_element_cuogua
-                body_element_zonggua = upper_element_zonggua
-                use_element_zonggua = lower_element_zonggua
+        upper_zonggua_yao = zonggua_values[0:3]
+        lower_zonggua_yao = zonggua_values[3:6]
+        upper_zonggua_hexagram = get_trigram_name([1 if yao == yangyao else 0 for yao in upper_zonggua_yao])
+        lower_zonggua_hexagram = get_trigram_name([1 if yao == yangyao else 0 for yao in lower_zonggua_yao])
+        upper_element_zonggua = element_map.get(upper_zonggua_hexagram, "未知")
+        lower_element_zonggua = element_map.get(lower_zonggua_hexagram, "未知")
+        upper_color_zonggua = element_color_map.get(upper_element_zonggua, "black")
+        lower_color_zonggua = element_color_map.get(lower_element_zonggua, "black")
+        frame1_frame5_label1.config(text=upper_element_zonggua, fg=upper_color_zonggua)
+        frame1_frame5_label2.config(text=lower_element_zonggua, fg=lower_color_zonggua)
+        numbers_plus = format_numbers(numbers)
+        process_details = f"数字：{numbers_plus}  时辰{hour}\n上卦：除8计算得余数 {upper_value} 为{upper_hexagram_name}卦\n下卦：除8计算得余数 {lower_value} 为{lower_hexagram_name}卦\n动爻：除6计算得余数 {moving_line_value} 为{moving_line_description}\n体卦：{hexagram_yao0}无动爻，体卦为{body_hexagram}卦\n用卦：{hexagram_yao1}有动爻，用卦为{use_hexagram}卦\n---------------------------\n主卦：上卦为{upper_hexagram_name}卦，下卦为{lower_hexagram_name}卦\n互卦：三四五{upper_mutual_hexagram}卦，二三四{lower_mutual_hexagram}卦\n变卦：{moving_line_description}变{bianyao_bianhua1}，变卦为{biangua_hexagram}卦\n错卦：上卦为{upper_cuogua_hexagram}卦，下卦为{lower_cuogua_hexagram}卦\n综卦：上卦为{upper_zonggua_hexagram}卦，下卦为{lower_zonggua_hexagram}卦\n"
+        label9.config(text=process_details)
+        if hexagram_yao0 == "上卦":
+            body_element_zhugua = upper_element_zhugua
+            use_element_zhugua = lower_element_zhugua
+            body_element_biangua = upper_element_biangua
+            use_element_biangua = lower_element_biangua
+            body_element_hugua = upper_element_hugua
+            use_element_hugua = lower_element_hugua
+            body_element_cuogua = upper_element_cuogua
+            use_element_cuogua = lower_element_cuogua
+            body_element_zonggua = upper_element_zonggua
+            use_element_zonggua = lower_element_zonggua
+        if hexagram_yao0 == "上卦":
+            body_element_zhugua = upper_element_zhugua
+            use_element_zhugua = lower_element_zhugua
+            body_element_biangua = upper_element_biangua
+            use_element_biangua = lower_element_biangua
+            body_element_hugua = upper_element_hugua
+            use_element_hugua = lower_element_hugua
+            body_element_cuogua = upper_element_cuogua
+            use_element_cuogua = lower_element_cuogua
+            body_element_zonggua = upper_element_zonggua
+            use_element_zonggua = lower_element_zonggua
         else:
             body_element_zhugua = lower_element_zhugua
             use_element_zhugua = upper_element_zhugua

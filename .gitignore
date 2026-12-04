@@ -26,3 +26,6 @@ stroke_cache.json
 .idea/
 Thumbs.db
 desktop.ini
+
+# ---- 程序运行时导出的解卦信息（点「导出信息」生成） ----
+/梅花易数 *.txt
