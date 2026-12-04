@@ -8,7 +8,6 @@
 
 | 路径 | 说明 |
 | --- | --- |
-| `梅花易数.exe` | 原始样本（12.5MB，PyInstaller onefile / Python 3.6），唯一不可再生的输入 |
 | `recovered/meihuayishu.py` | 还原并修复后的主程序，4548 行 |
 | `recovered/zdic_api.py` | 汉典（zdic.net）笔画查询适配层 |
 | `recovered/build.ps1` | 一键重新打包单文件 exe |
@@ -16,6 +15,11 @@
 | `tools/` | 还原流水线：解包 / 修字符串污染 / 重生成 diff |
 | `tests/` | 51 例测试（离线 50 + 联网 1，默认跳过） |
 | `CHANGELOG.md` | 改动记录 |
+
+> **原始样本 `梅花易数.exe` 不在仓库里。** 它是 12.5MB 的单文件可执行体，在当前链路
+> 上跑到 100% 后会被服务端以 408 掐断，因此改为单独分发、`.gitignore` 排除。
+> 校验值：`SHA-256 = 66AB20AACE74DF2A23C4CA8B538287A4516415B07CADC0B8A9B2984D8FBAB868`，`size = 13098123` 字节。
+> 拿到样本放回仓库根目录后，`tools/` 与 `tests/test_tools.py` 会自动启用（缺失时相关用例跳过）。
 
 ## 两处修了什么
 

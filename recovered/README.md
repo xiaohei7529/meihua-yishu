@@ -24,10 +24,14 @@ meihua-yishu/
     fix_decompiler_strings.py   ← 按字节码常量修 uncompyle6 的字符串污染
     gen_diffs.py                ← 重生成对照 diff（UTF-8 落盘）
     README.md                   ← 四步流水线与踩坑记录
-  梅花易数.exe              ← 原始样本（唯一不可再生件）
+  梅花易数.exe              ← 原始样本，不入库（见下）
   CHANGELOG.md
   README.md
 ```
+
+> 原始样本 `梅花易数.exe` 未纳入 git：12.5MB 单文件在当前链路上传到 100% 会被服务端 408 掐断。
+> 校验值 `SHA-256 = 66AB20AACE74DF2A23C4CA8B538287A4516415B07CADC0B8A9B2984D8FBAB868`、
+> `size = 13098123`；放回仓库根目录即可让 `tools/` 与 `tests/test_tools.py` 生效。
 
 原始 exe 保留在仓库根目录 `梅花易数.exe`；重新打包的产物在 `dist/梅花易数.exe`。
 

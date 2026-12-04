@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
-"""还原流水线本身的测试：解包器对着仓库里的原始 exe 跑，diff 产物校验编码。
+"""还原流水线本身的测试：解包器对着原始 exe 跑，diff 产物校验编码。
 
-不依赖 _work/（那是本机中间产物），只用仓库里已有的两样东西：
-  梅花易数.exe               原始样本
-  recovered/*.diff           已提交的对照差异
+依赖两样输入：
+  梅花易数.exe      原始样本（12.5MB，不入库；缺失时相关用例自动跳过）
+  recovered/*.diff  已提交的对照差异
+
+样本校验：SHA-256 = 66AB20AACE74DF2A23C4CA8B538287A4516415B07CADC0B8A9B2984D8FBAB868
 """
 
-import os
+import hashlib
 import struct
 import sys
 import unittest
@@ -16,13 +18,21 @@ ROOT = Path(__file__).resolve().parents[1]
 EXE = ROOT / "梅花易数.exe"
 TOOLS = ROOT / "tools"
 
+SAMPLE_SHA256 = "66AB20AACE74DF2A23C4CA8B538287A4516415B07CADC0B8A9B2984D8FBAB868"
+SAMPLE_SIZE = 13098123
+
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(ROOT / "recovered"))
 
 import unpack_pyinstaller as up  # noqa: E402
 import fix_decompiler_strings as fixer  # noqa: E402
 
+requires_sample = unittest.skipUnless(
+    EXE.exists(), "仓库里没有原始样本 梅花易数.exe（不入库），跳过需要它的用例"
+)
 
+
+@requires_sample
 class ArchiveHeaderTest(unittest.TestCase):
     """CArchive 头部与 TOC 的关键事实。"""
 
@@ -31,6 +41,10 @@ class ArchiveHeaderTest(unittest.TestCase):
         cls.data = EXE.read_bytes()
         cls.header = up.read_header(cls.data)
         cls.entries = up.read_entries(cls.data, cls.header)
+
+    def test_sample_identity(self):
+        self.assertEqual(len(self.data), SAMPLE_SIZE)
+        self.assertEqual(hashlib.sha256(self.data).hexdigest().upper(), SAMPLE_SHA256)
 
     def test_cookie_and_base(self):
         h = self.header
