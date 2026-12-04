@@ -1,0 +1,21 @@
+# ---- 反编译中间产物：解包文件、反编译源、测试脚本、PyInstaller 工作目录 ----
+_work/
+
+# ---- 重新打包产物：可由 recovered/build.ps1 重建 ----
+dist/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ---- 运行时缓存（按机器生成，不入库） ----
+stroke_cache.json
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

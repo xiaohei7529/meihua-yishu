@@ -1,0 +1,45 @@
+diff --git a/_work/decomp/梅花易数2改.py b/_work/meihuayishu.before_fix.py
+index b0b0d2b..38ce206 100644
+--- a/_work/decomp/梅花易数2改.py
++++ b/_work/meihuayishu.before_fix.py
+@@ -2084,22 +2084,25 @@ def update_hexagram_label():
+ 
+ from lxml import etree
+ 
+-def get_strokes(character):
+-    ur = "https://www.zdic.net/hans/"
+-    url = ur + requests.utils.quote(character)
+-    response = requests.get(url)
+-    if response.status_code == 200:
+-        html = etree.HTML(response.text)
+-        try:
+-            strokes = html.xpath('//td[contains(@class, "z_bs2")]//p/span[text()="总笔画"]/following-sibling::text()')[0].strip()
+-            return int(strokes)
+-        except IndexError:
+-            label9.config(text=f"错误：\n无法获取字符'{character}'的笔画数。")
+-            return
++# ---------------------------------------------------------------------------
++# 汉典（zdic.net）笔画接口
++# 原实现把抓取逻辑写死在这里：无 UA / 无超时 / 无重试，且 XPath 依赖汉典旧版
++# 的 td.z_bs2 表格结构。汉典改版后该 XPath 恒为空，查询必然失败。
++# 现改为调用 zdic_api.HanziStrokeService：
++#   新版 meta-badge 结构优先、旧版 z_bs2 结构回退、磁盘缓存、失败可读的提示。
++# 接口地址集中在 zdic_api.ZDIC_BASE（支持 ZDIC_BASE 环境变量覆盖）。
++# ---------------------------------------------------------------------------
++from zdic_api import HanziStrokeService
+ 
+-    else:
+-        label9.config(text=f"错误：\n无法访问汉典网站\n状态码：{response.status_code}")
+-        return
++_stroke_service = HanziStrokeService()
++
++
++def get_strokes(character):
++    strokes, error = _stroke_service.lookup(character)
++    if strokes is None:
++        label9.config(text=error)
++        return None
++    return strokes
+ 
+ 
+ def format_numbers(numbers):
