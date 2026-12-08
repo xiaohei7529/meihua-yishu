@@ -6,7 +6,7 @@ _work/
 # 校验：SHA-256 = 66AB20AACE74DF2A23C4CA8B538287A4516415B07CADC0B8A9B2984D8FBAB868
 #       size    = 13098123
 # 拿到样本后放回仓库根目录，tools/ 与 tests/ 会自动用上它。
-/梅花易数.exe
+# /梅花易数.exe
 
 # ---- 重新打包产物：可由 recovered/build.ps1 重建 ----
 dist/
